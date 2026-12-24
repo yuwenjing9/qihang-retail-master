@@ -62,6 +62,10 @@ export interface ScaleSettings {
   baudRate: number
   /** 行分隔符，常见 \r\n，部分秤为 \n */
   delimiter: string
+  /** 放上商品（空秤归零后稳定重量达到阈值）自动调起 AI 识别弹窗 */
+  autoRecognize: boolean
+  /** 触发自动识别的最小重量(kg)，默认 0.05 */
+  triggerThresholdKg: number
 }
 
 export interface PriceTagSettings {
@@ -184,7 +188,9 @@ export const DEFAULT_CONFIG: Omit<PersistableConfig, never> = {
     enabled: false,
     path: 'COM4',
     baudRate: 9600,
-    delimiter: '\r\n'
+    delimiter: '\r\n',
+    autoRecognize: false,
+    triggerThresholdKg: 0.05
   },
   priceTag: {
     enabled: false,

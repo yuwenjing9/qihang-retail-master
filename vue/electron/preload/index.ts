@@ -71,6 +71,12 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.on('barcode-scan', listener)
     return () => ipcRenderer.removeListener('barcode-scan', listener)
   },
+  /** 电子秤放上商品回调。返回取消订阅函数。 */
+  onScaleItemPlaced: (callback: (payload: { weightKg: number }) => void) => {
+    const listener = (_event: unknown, payload: { weightKg: number }) => callback(payload)
+    ipcRenderer.on('scale:item-placed', listener)
+    return () => ipcRenderer.removeListener('scale:item-placed', listener)
+  },
   /**
    * 网络状态回调（由主进程定时探测推送）
    */

@@ -47,7 +47,7 @@
           <el-tag v-else size="small">禁用</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" width="150">
+      <el-table-column label="操作" align="center" width="200">
         <template #default="scope">
           <el-button size="small" type="text" @click="handleUpdate(scope.row)">修改</el-button>
           <el-button size="small" type="text" @click="handlePosition(scope.row)">仓位</el-button>

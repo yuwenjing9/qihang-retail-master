@@ -58,7 +58,8 @@
       <el-table-column label="计价方式" align="center" prop="priceType">
         <template #default="scope">
           <el-tag size="small" v-if="scope.row.priceType===0">一口价</el-tag>
-          <el-tag size="small" v-if="scope.row.priceType===1">实时计价</el-tag>
+          <el-tag size="small" type="warning" v-else-if="scope.row.priceType===1">称重</el-tag>
+          <el-tag size="small" type="info" v-else-if="scope.row.priceType===2">计件</el-tag>
         </template>
       </el-table-column>
       <el-table-column label="库存模式" align="center" prop="inventoryMode">

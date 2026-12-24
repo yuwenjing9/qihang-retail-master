@@ -31,6 +31,7 @@ import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -257,6 +258,10 @@ public class OGoodsServiceImpl extends ServiceImpl<OGoodsMapper, OGoods>
         goods.setOuterErpGoodsId(bo.getOuterErpGoodsId());
         goods.setUnitName(bo.getUnitName());
         goods.setCategoryId(bo.getCategoryId());
+        goods.setIsWeighted(bo.getIsWeighted() != null
+                ? bo.getIsWeighted()
+                : (Integer.valueOf(1).equals(bo.getPriceType()) ? 1 : 0));
+        goods.setKeywords(toKeywordsJson(bo.getKeywords()));
         goods.setBarCode(bo.getBarCode());
         goods.setStatus(1);
         goods.setLength(0.0);
@@ -813,6 +818,58 @@ public class OGoodsServiceImpl extends ServiceImpl<OGoodsMapper, OGoods>
 //        }
 //        return ResultVo.success();
 //    }
+
+    /** 将前端传入的关键词数组序列化为 JSON 数组字符串入库 */
+    public static String toKeywordsJson(List<String> keywords) {
+        if (keywords == null || keywords.isEmpty()) return "[]";
+        StringBuilder sb = new StringBuilder("[");
+        boolean first = true;
+        for (String kw : keywords) {
+            if (kw == null) continue;
+            String v = kw.trim();
+            if (v.isEmpty()) continue;
+            if (!first) sb.append(',');
+            first = false;
+            sb.append('"').append(escapeJson(v)).append('"');
+        }
+        return sb.append(']').toString();
+    }
+
+    /** 解析关键词 JSON 数组，兼容逗号分隔字符串 */
+    public static List<String> parseKeywords(String json) {
+        List<String> result = new ArrayList<>();
+        if (!StringUtils.hasText(json)) return result;
+        String s = json.trim();
+        if (s.startsWith("[") && s.endsWith("]")) {
+            String body = s.substring(1, s.length() - 1).trim();
+            if (body.isEmpty()) return result;
+            for (String part : body.split(",", -1)) {
+                String v = part.trim();
+                if (v.startsWith("\"") && v.endsWith("\"")) v = v.substring(1, v.length() - 1);
+                v = v.replace("\\\"", "\"").replace("\\\\", "\\").trim();
+                if (!v.isEmpty()) result.add(v);
+            }
+        } else {
+            for (String v : s.split("[,，;；|]+")) {
+                v = v.trim();
+                if (!v.isEmpty()) result.add(v);
+            }
+        }
+        return result;
+    }
+
+    private static String escapeJson(String s) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c == '"' || c == '\\') sb.append('\\').append(c);
+            else if (c == '\n') sb.append("\\n");
+            else if (c == '\r') sb.append("\\r");
+            else if (c == '\t') sb.append("\\t");
+            else sb.append(c);
+        }
+        return sb.toString();
+    }
 }
 
 

@@ -14,7 +14,7 @@ import * as serial from './serial'
 import type { AppConfig } from '../config'
 import type { ReceiptData } from './receiptTypes'
 import type { PriceTagData } from './priceTag'
-import type { WeightData } from './scale'
+import { toKilograms, type WeightData } from './scale'
 
 export interface DeviceStatus {
   ready: boolean
@@ -41,6 +41,10 @@ class HardwareManager {
   customerDisplay: CustomerDisplay | null = null
   scale: ScaleDriver | null = null
   priceTag: PriceTagPrinter | null = null
+  /** 放上商品自动识别事件回调（由 IPC 层注入，向渲染进程广播） */
+  onScaleItemPlaced: ((payload: { weightKg: number }) => void) | null = null
+  /** 防误触发状态机：必须先经历空秤归零，才认为下一次稳定重量是「放上商品」 */
+  private scaleTrigger = { armed: false, lastKg: 0 }
 
   init(config: AppConfig): this {
     this.config = config
@@ -48,8 +52,32 @@ class HardwareManager {
     this.cashDrawer = new CashDrawer(config.cashDrawer, config.printer)
     this.customerDisplay = new CustomerDisplay(config.customerDisplay)
     this.scale = new ScaleDriver(config.scale)
+    this.scale.onData((w) => this.handleScaleData(w))
     this.priceTag = new PriceTagPrinter(config.priceTag)
+    this.scaleTrigger = { armed: false, lastKg: 0 }
     return this
+  }
+
+  /** 持续监听电子秤稳定帧：空秤归零 → 放上商品并稳定 → 推送自动识别事件 */
+  private handleScaleData(w: WeightData): void {
+    const cfg = this.config?.scale
+    if (!cfg?.enabled || !cfg.autoRecognize) {
+      this.scaleTrigger.armed = false
+      return
+    }
+    if (!w.stable) return
+    const kg = toKilograms(w)
+    const threshold = cfg.triggerThresholdKg > 0 ? cfg.triggerThresholdKg : 0.05
+    if (kg <= 0.01) {
+      this.scaleTrigger.armed = true
+      this.scaleTrigger.lastKg = 0
+      return
+    }
+    if (this.scaleTrigger.armed && kg >= threshold && Math.abs(kg - this.scaleTrigger.lastKg) >= 0.001) {
+      this.scaleTrigger.armed = false
+      this.scaleTrigger.lastKg = kg
+      this.onScaleItemPlaced?.({ weightKg: kg })
+    }
   }
 
   /** 单个探测兜底超时：任何设备卡住都不能拖死保存/自检流程 */

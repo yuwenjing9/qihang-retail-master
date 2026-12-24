@@ -187,8 +187,15 @@ public class OGoods implements Serializable {
     private String attr5;
 
     /**
-     * 外链url
+     * 商品关键词标签（JSON 数组字符串，复用当前未使用的 link_url 字段存储，无需 DDL）
      */
+    @TableField("link_url")
+    private String keywords;
+
+    /**
+     * 外链url（当前零售业务未使用，关键词标签占用 link_url 列）
+     */
+    @TableField(exist = false)
     private String linkUrl;
 
     /**

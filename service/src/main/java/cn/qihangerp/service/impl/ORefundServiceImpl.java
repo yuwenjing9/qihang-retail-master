@@ -468,39 +468,46 @@ public class ORefundServiceImpl extends ServiceImpl<ORefundMapper, ORefund> impl
         return orderItemMapper.selectById(itemId);
     }
 
-    private int getConfigInt(String key, int defaultValue) {
-        SysConfig config = configService.getOne(
-                new LambdaQueryWrapper<SysConfig>().eq(SysConfig::getConfigKey, key));
-        if (config != null && StringUtils.hasText(config.getConfigValue())) {
-            try {
-                return Integer.parseInt(config.getConfigValue());
-            } catch (NumberFormatException e) {
-                return defaultValue;
+    /**
+     * 读取系统配置：sys_config.config_key 无唯一索引，历史数据可能存在重复键，
+     * 因此使用 getOne(wrapper, false) 取第一条并兜底默认值，避免 TooManyResultsException 导致接口 500。
+     */
+    private String findConfigValue(String key, String defaultValue) {
+        try {
+            SysConfig config = configService.getOne(
+                    new LambdaQueryWrapper<SysConfig>()
+                            .eq(SysConfig::getConfigKey, key)
+                            .orderByAsc(SysConfig::getConfigId),
+                    false);
+            if (config != null && StringUtils.hasText(config.getConfigValue())) {
+                return config.getConfigValue().trim();
             }
+        } catch (Exception e) {
+            log.warn("读取售后配置失败，使用默认值: key={}, default={}", key, defaultValue, e);
         }
         return defaultValue;
+    }
+
+    private int getConfigInt(String key, int defaultValue) {
+        String value = findConfigValue(key, String.valueOf(defaultValue));
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            return defaultValue;
+        }
     }
 
     private double getConfigDouble(String key, double defaultValue) {
-        SysConfig config = configService.getOne(
-                new LambdaQueryWrapper<SysConfig>().eq(SysConfig::getConfigKey, key));
-        if (config != null && StringUtils.hasText(config.getConfigValue())) {
-            try {
-                return Double.parseDouble(config.getConfigValue());
-            } catch (NumberFormatException e) {
-                return defaultValue;
-            }
+        String value = findConfigValue(key, String.valueOf(defaultValue));
+        try {
+            return Double.parseDouble(value);
+        } catch (NumberFormatException e) {
+            return defaultValue;
         }
-        return defaultValue;
     }
 
     private String getConfigString(String key, String defaultValue) {
-        SysConfig config = configService.getOne(
-                new LambdaQueryWrapper<SysConfig>().eq(SysConfig::getConfigKey, key));
-        if (config != null && StringUtils.hasText(config.getConfigValue())) {
-            return config.getConfigValue();
-        }
-        return defaultValue;
+        return findConfigValue(key, defaultValue);
     }
 
     private LambdaQueryWrapper<ORefund> buildQueryWrapper(ORefund query) {

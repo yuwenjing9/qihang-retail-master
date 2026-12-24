@@ -3,9 +3,11 @@ package cn.qihangerp.erp.controller.pos;
 import cn.qihangerp.common.AjaxResult;
 import cn.qihangerp.common.utils.WeightedBarcode;
 import cn.qihangerp.model.request.PosScanStockRequest;
+import cn.qihangerp.model.vo.PosAiMatchVo;
 import cn.qihangerp.model.vo.PosAiWeightedVo;
 import cn.qihangerp.model.vo.PosScanGoodsVo;
 import cn.qihangerp.security.common.BaseController;
+import cn.qihangerp.service.PosAiMatchService;
 import cn.qihangerp.service.PosScanStockService;
 import cn.qihangerp.service.PosWeightedRecognizer;
 import lombok.AllArgsConstructor;
@@ -23,6 +25,7 @@ public class PosScanStockController extends BaseController {
 
     private final PosScanStockService scanStockService;
     private final PosWeightedRecognizer weightedRecognizer;
+    private final PosAiMatchService aiMatchService;
 
     /** 按条码解析商品（含重 EAN-13 自动解析重量和金额） */
     @GetMapping("/scan/goods")
@@ -74,9 +77,38 @@ public class PosScanStockController extends BaseController {
         return success(vo);
     }
 
+    /**
+     * AI 识别商品：拿扫码内容（或图片识别结果）匹配已入库商品，返回相似候选供收银员选择
+     */
+    @PostMapping("/ai/match-goods")
+    public AjaxResult matchGoods(@RequestBody AiMatchRequest request) {
+        if (request == null) request = new AiMatchRequest();
+        int limit = request.getLimit() == null || request.getLimit() <= 0 ? 12 : request.getLimit();
+        PosAiMatchVo vo = aiMatchService.matchGoods(request.getKeyword(), request.getImageBase64(), limit, request.getCategoryId());
+        return success(vo);
+    }
+
+    /** 商品分类列表（大类 + 中类），供收银台 / 称重价签按类别选商品 */
+    @GetMapping("/goods/categories")
+    public AjaxResult goodsCategories() {
+        return success(aiMatchService.listCategories());
+    }
+
     @lombok.Data
     public static class AiRecognizeRequest {
         /** 不含 data URL 前缀的 base64 图片 */
         private String imageBase64;
+    }
+
+    @lombok.Data
+    public static class AiMatchRequest {
+        /** 扫码枪内容 / 商品名称关键词 */
+        private String keyword;
+        /** 可选：商品图片 base64（不含 data URL 前缀） */
+        private String imageBase64;
+        /** 最多返回候选数，默认 12 */
+        private Integer limit;
+        /** 可选：大类或中类 ID，按类别筛选已入库商品 */
+        private Long categoryId;
     }
 }

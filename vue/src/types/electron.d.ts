@@ -74,6 +74,8 @@ interface ScaleSettings {
   path: string
   baudRate: number
   delimiter: string
+  autoRecognize: boolean
+  triggerThresholdKg: number
 }
 
 interface PriceTagSettings {
@@ -291,6 +293,7 @@ interface ElectronAPI {
 
   // 主进程 → 渲染进程事件（返回取消订阅函数）
   onBarcode(callback: (code: string) => void): () => void
+  onScaleItemPlaced(callback: (payload: { weightKg: number }) => void): () => void
   onNetworkStatus(callback: (online: boolean) => void): () => void
   onLauncherProgress(callback: (payload: LauncherProgressPayload) => void): () => void
 }

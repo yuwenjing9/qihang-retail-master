@@ -291,6 +291,28 @@
         </el-row>
         <el-row :gutter="16">
           <el-col :span="8">
+            <el-form-item label="放秤自动识别">
+              <el-switch v-model="config.scale.autoRecognize" :disabled="!config.scale.enabled" />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <el-form-item label="触发重量(kg)">
+              <el-input-number
+                v-model="config.scale.triggerThresholdKg"
+                :min="0.01"
+                :max="10"
+                :precision="2"
+                :step="0.01"
+                :disabled="!config.scale.enabled || !config.scale.autoRecognize"
+              />
+            </el-form-item>
+          </el-col>
+          <el-col :span="8">
+            <div class="field-hint">开启后，空秤归零再放上商品并稳定，收银台会自动弹出 AI 识别候选并带入重量</div>
+          </el-col>
+        </el-row>
+        <el-row :gutter="16">
+          <el-col :span="8">
             <el-form-item label="价签打印">
               <el-switch v-model="config.priceTag.enabled" />
             </el-form-item>
@@ -637,6 +659,12 @@ onUnmounted(() => {
   margin-left: 8px;
   color: var(--el-text-color-secondary);
   font-size: 12px;
+}
+.field-hint {
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+  padding-top: 6px;
 }
 .config-path {
   color: var(--el-text-color-secondary);

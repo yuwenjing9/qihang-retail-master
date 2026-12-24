@@ -114,6 +114,30 @@ export const constantRoutes = [
         hidden: true,
         meta: { title: '硬件设置' },
       },
+      {
+        // 用户管理 - 分配角色（隐藏页，由用户列表"分配角色"跳转进入）
+        path: 'system/user-auth/role/:userId',
+        name: 'UserAuthRole',
+        component: () => import('@/views/system/user/authRole.vue'),
+        hidden: true,
+        meta: { title: '分配角色', activeMenu: '/system/user' },
+      },
+      {
+        // 角色管理 - 分配用户（隐藏页，由角色列表"分配用户"跳转进入）
+        path: 'system/role-auth/user/:roleId',
+        name: 'RoleAuthUser',
+        component: () => import('@/views/system/role/authUser.vue'),
+        hidden: true,
+        meta: { title: '分配用户', activeMenu: '/system/role' },
+      },
+      {
+        // 角色管理 - 为角色选择用户（分配用户的二级页）
+        path: 'system/role-auth/user/:roleId/select',
+        name: 'RoleSelectUser',
+        component: () => import('@/views/system/role/selectUser.vue'),
+        hidden: true,
+        meta: { title: '选择用户', activeMenu: '/system/role' },
+      },
     ],
   },
   {

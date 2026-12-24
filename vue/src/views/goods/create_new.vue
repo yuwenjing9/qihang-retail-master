@@ -3,7 +3,14 @@
     <el-form ref="formRef" :model="form" :rules="rules" label-width="108px" inline>
       <el-row>
         <el-form-item label="商品分类" prop="categoryId">
-          <Treeselect :options="dataList" placeholder="请选择上级菜单" v-model="form.categoryId" style="width:220px" @change="categoryChange" />
+          <div class="category-cascade">
+            <el-select v-model="selectedParentId" filterable clearable placeholder="选择大类（如 08 水果）" style="width:210px" @change="onParentCategoryChange">
+              <el-option v-for="cat in topCategories" :key="cat.id" :label="`${cat.number} ${cat.name}`" :value="cat.id" />
+            </el-select>
+            <el-select v-model="form.categoryId" filterable clearable placeholder="选择中类（如 0801 仁果与核果）" style="width:240px" :disabled="!selectedParentId" @change="categoryChange">
+              <el-option v-for="cat in midCategories" :key="cat.id" :label="`${cat.number} ${cat.name}`" :value="cat.id" />
+            </el-select>
+          </div>
         </el-form-item>
 <!--        <el-form-item label="商户" prop="merchantId">-->
 <!--          <el-select v-model="form.merchantId" placeholder="请选择商户">-->
@@ -40,7 +47,8 @@
         <el-form-item label="计价方式" prop="priceType">
           <el-select v-model="form.priceType" placeholder="请选择计价方式">
             <el-option label="一口价" value="0"></el-option>
-            <el-option label="实时计价" value="1"></el-option>
+            <el-option label="称重" value="1"></el-option>
+            <el-option label="计件" value="2"></el-option>
           </el-select>
         </el-form-item>
         <el-form-item label="库存模式" prop="inventoryMode">
@@ -55,6 +63,30 @@
         <el-input v-model="form.name" placeholder="请输入商品名称" style="width:680px"/>
       </el-form-item>
     </el-row>
+      <el-row>
+        <el-form-item label="关键词标签" prop="keywords">
+          <div class="keyword-tags">
+            <el-tag
+              v-for="(tag, idx) in form.keywords"
+              :key="tag"
+              closable
+              size="small"
+              type="warning"
+              effect="plain"
+              @close="removeKeyword(idx)"
+            >{{ tag }}</el-tag>
+            <el-input
+              v-model="keywordInput"
+              size="small"
+              class="keyword-input"
+              placeholder="输入关键词后按 Enter 或 Tab 生成标签"
+              @keyup.enter.prevent="addKeyword"
+              @keydown.tab.prevent="addKeyword"
+              @blur="addKeyword"
+            />
+          </div>
+        </el-form-item>
+      </el-row>
       <el-row>
         <el-form-item label="商品编号" prop="number" >
           <el-input v-model="form.number" placeholder="请输入商品编号" style="width:220px"/>
@@ -204,14 +236,14 @@
               <el-input v-model="scope.row.unit" placeholder="单位" />
             </template>
           </el-table-column>
-          <el-table-column label="采购价" prop="purPrice" width="120" v-if="form.priceType=='0'">
+          <el-table-column label="采购价" prop="purPrice" width="120">
             <template #default="scope">
               <el-input v-model="scope.row.purPrice" placeholder="采购价" @input="handlePurPriceInput(scope.row)" />
             </template>
           </el-table-column>
-          <el-table-column label="零售价" prop="retailPrice" width="120" v-if="form.priceType=='0'">
+          <el-table-column :label="form.priceType == '1' ? '零售价(元/kg)' : '零售价'" prop="retailPrice" width="140">
             <template #default="scope">
-              <el-input v-model="scope.row.retailPrice" placeholder="零售价" @input="handleRetailPriceInput(scope.row)" />
+              <el-input v-model="scope.row.retailPrice" :placeholder="form.priceType == '1' ? '元/kg' : '零售价'" @input="handleRetailPriceInput(scope.row)" />
             </template>
           </el-table-column>
         </el-table>
@@ -223,12 +255,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, nextTick } from 'vue'
+import { ref, reactive, computed, onMounted, nextTick } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import type { FormInstance } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
-import Treeselect from '@/components/Treeselect/index.vue'
 import ImageUpload from '@/components/ImageUpload/index.vue'
 import { listCategory } from '@/api/goods/category'
 import { listBrand } from '@/api/goods/brand'
@@ -256,14 +287,19 @@ const fileType = ['png', 'jpg', 'jpeg']
 const uploadList = ref<any[]>([])
 const fileList = ref<any[]>([])
 
-const dataList = ref<any[]>([{
-  id: 'fruits',
-  label: 'Fruits',
-  children: []
-}])
+const categoryRows = ref<any[]>([])
+const selectedParentId = ref<any>(undefined)
+const keywordInput = ref('')
+const topCategories = computed(() =>
+  categoryRows.value.filter(c => Number(c.parentId) === 0).sort((a, b) => String(a.number).localeCompare(String(b.number)))
+)
+const midCategories = computed(() =>
+  categoryRows.value.filter(c => Number(c.parentId) === Number(selectedParentId.value)).sort((a, b) => String(a.number).localeCompare(String(b.number)))
+)
 
 const form = reactive({
   categoryId: undefined as any,
+  keywords: [] as string[],
   brandId: undefined as any,
   supplierId: undefined as any,
   shipType: '10',
@@ -307,25 +343,28 @@ const rules = {
   purPrice: [{ required: true, message: '请填写预计采购价' }]
 }
 
-function buildTree(list: any[], parentId: number): any[] {
-  const tree: any[] = []
-  for (let i = 0; i < list.length; i++) {
-    if (list[i].parentId === parentId) {
-      tree.push({
-        id: list[i].id,
-        parentId: list[i].parentId,
-        label: list[i].name,
-        children: buildTree(list, list[i].id)
-      })
-    }
-  }
-  return tree
-}
-
 function getCategoryList() {
   listCategory({}).then((response: any) => {
-    dataList.value = buildTree(response.rows, 0)
+    categoryRows.value = response.rows || []
   })
+}
+
+function addKeyword() {
+  const value = keywordInput.value.trim().replace(/[,，;；|]+/g, '')
+  if (!value) return
+  if (!form.keywords.includes(value)) form.keywords.push(value)
+  keywordInput.value = ''
+}
+
+function removeKeyword(index: number) {
+  form.keywords.splice(index, 1)
+}
+
+function onParentCategoryChange() {
+  form.categoryId = undefined
+  colorList.value = []
+  sizeList.value = []
+  styleList.value = []
 }
 
 function generateGoodsNum() {
@@ -344,12 +383,10 @@ function generateGoodsNum() {
 }
 
 function categoryChange(val: any) {
-  const node = dataList.value?.find((item: any) => item.id === val)
+  const node = categoryRows.value.find((item: any) => Number(item.id) === Number(val))
   if (node) {
     form.categoryId = node.id
-    let topCategoryId = 0
-    if (node.parentId === 0) topCategoryId = node.id
-    else topCategoryId = node.parentId
+    const topCategoryId = Number(node.parentId) === 0 ? node.id : node.parentId
     colorList.value = []
     sizeList.value = []
     styleList.value = []
@@ -579,18 +616,16 @@ function submitForm() {
             ElMessage.error('商品规格编码不能为空')
             return
           }
-          if (form.priceType == '0') {
-            if (sp.purPrice == null) {
-              ElMessage.error('请填写采购价')
-              return
-            }
-            if (sp.retailPrice == null) {
-              ElMessage.error('请填写零售价')
-              return
-            }
-            sp.purPrice = stringToNumber(sp.purPrice)
-            sp.retailPrice = stringToNumber(sp.retailPrice)
+          if (sp.purPrice == null) {
+            ElMessage.error('请填写采购价')
+            return
           }
+          if (sp.retailPrice == null) {
+            ElMessage.error(form.priceType == '1' ? '请填写零售价(元/kg)' : '请填写零售价')
+            return
+          }
+          sp.purPrice = stringToNumber(sp.purPrice)
+          sp.retailPrice = stringToNumber(sp.retailPrice)
         }
       }
 
@@ -615,6 +650,7 @@ function submitForm() {
 function reset() {
   Object.assign(form, {
     categoryId: undefined,
+    keywords: [],
     brandId: undefined,
     supplierId: undefined,
     shipType: '10',
@@ -636,6 +672,8 @@ function reset() {
     specList: [],
     provinces: []
   })
+  selectedParentId.value = undefined
+  keywordInput.value = ''
   formRef.value?.resetFields()
 }
 
@@ -684,5 +722,33 @@ onMounted(() => {
   width: 78px;
   height: 78px;
   display: block;
+}
+.category-cascade {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.keyword-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  width: 680px;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid #dcdfe6;
+  border-radius: 4px;
+  background: #fff;
+}
+.keyword-input {
+  width: 220px;
+  flex: 1;
+  min-width: 180px;
+  border: none;
+  box-shadow: none;
+  :deep(.el-input__wrapper) {
+    box-shadow: none;
+    padding: 0;
+  }
 }
 </style>

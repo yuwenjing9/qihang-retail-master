@@ -65,6 +65,10 @@ export const hardwareAPI = {
   onBarcode(callback: (code: string) => void): () => void {
     return api()?.onBarcode(callback) ?? (() => {})
   },
+  /** 订阅电子秤「放上商品」事件；非桌面端返回空的取消函数 */
+  onScaleItemPlaced(callback: (payload: { weightKg: number }) => void): () => void {
+    return api()?.onScaleItemPlaced(callback) ?? (() => {})
+  },
   /** 订阅主进程网络状态推送；非桌面端用浏览器 online/offline 事件兜底 */
   onNetworkStatus(callback: (online: boolean) => void): () => void {
     const desktop = api()?.onNetworkStatus(callback)

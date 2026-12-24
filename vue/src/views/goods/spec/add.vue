@@ -133,14 +133,14 @@
             <el-input v-model="scope.row.unit" placeholder="单位" />
           </template>
         </el-table-column>
-        <el-table-column label="采购价" prop="purPrice" width="120" v-if="form.priceType==0">
+        <el-table-column label="采购价" prop="purPrice" width="120">
           <template #default="scope">
             <el-input v-model="scope.row.purPrice" placeholder="采购价" @input="handlePurPriceInput(scope.row)" />
           </template>
         </el-table-column>
-        <el-table-column label="零售价" prop="retailPrice" width="120" v-if="form.priceType==0">
+        <el-table-column :label="form.priceType===1 ? '零售价(元/kg)' : '零售价'" prop="retailPrice" width="140">
           <template #default="scope">
-            <el-input v-model="scope.row.retailPrice" placeholder="零售价" @input="handleRetailPriceInput(scope.row)" />
+            <el-input v-model="scope.row.retailPrice" :placeholder="form.priceType===1 ? '元/kg' : '零售价'" @input="handleRetailPriceInput(scope.row)" />
           </template>
         </el-table-column>
       </el-table>
@@ -400,18 +400,16 @@ function submitForm() {
           ElMessage.error('商品规格编码不能为空')
           return
         }
-        if (form.priceType == 0) {
-          if (sp.purPrice == null) {
-            ElMessage.error('请填写采购价')
-            return
-          }
-          if (sp.retailPrice == null) {
-            ElMessage.error('请填写零售价')
-            return
-          }
-          sp.purPrice = stringToNumber(sp.purPrice)
-          sp.retailPrice = stringToNumber(sp.retailPrice)
+        if (sp.purPrice == null) {
+          ElMessage.error('请填写采购价')
+          return
         }
+        if (sp.retailPrice == null) {
+          ElMessage.error(form.priceType === 1 ? '请填写零售价(元/kg)' : '请填写零售价')
+          return
+        }
+        sp.purPrice = stringToNumber(sp.purPrice)
+        sp.retailPrice = stringToNumber(sp.retailPrice)
       }
       addGoodsSku(form).then((response: any) => {
         if (response.code == 200) {

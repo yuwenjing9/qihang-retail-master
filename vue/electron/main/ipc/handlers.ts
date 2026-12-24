@@ -48,6 +48,9 @@ export function safe(fn: Handler) {
 }
 
 export function registerIpc(): void {
+  // 电子秤「放上商品」事件 → 广播给收银台页面
+  hardware.onScaleItemPlaced = (payload) => broadcast('scale:item-placed', payload)
+
   // ---- 应用信息 ----
   ipcMain.handle(
     'app:version',

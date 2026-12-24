@@ -119,7 +119,7 @@
               <span>{{ parseTime(scope.row.createTime) }}</span>
             </template>
           </el-table-column>
-          <el-table-column label="操作" align="center" width="160" class-name="small-padding fixed-width">
+          <el-table-column label="操作" align="center" width="300" class-name="small-padding fixed-width">
             <template #default="scope">
               <el-button
                 size="small"
@@ -260,6 +260,7 @@
 
 <script setup lang="ts">
 import { ref, onMounted, reactive } from 'vue'
+import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Refresh, Plus, Edit, Delete, ArrowDown, Key, CircleCheck } from '@element-plus/icons-vue'
 import { listUser, getUser, delUser, addUser, updateUser, resetUserPwd, changeUserStatus } from '@/api/system/user'
@@ -270,6 +271,7 @@ import RightToolbar from '@/components/RightToolbar/index.vue'
 import Pagination from '@/components/Pagination/index.vue'
 import type { FormInstance } from 'element-plus'
 
+const router = useRouter()
 const { dict } = useDict('sys_normal_disable', 'sys_user_sex')
 
 const loading = ref(true)
@@ -462,8 +464,7 @@ function handleResetPwd(row: any) {
 }
 
 function handleAuthRole(row: any) {
-  const userId = row.userId
-  // TODO: navigate to auth role page
+  router.push('/system/user-auth/role/' + row.userId)
 }
 
 function submitForm() {

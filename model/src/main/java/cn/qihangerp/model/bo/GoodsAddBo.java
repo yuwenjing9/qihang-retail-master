@@ -132,6 +132,11 @@ public class GoodsAddBo
 //    private Map<Long,String> colorNames;
     private String[] sizeValues;
     private String[] styleValues;
+    /** 是否称重商品：0计件/1计重（选择「称重」计价方式时自动置 1） */
+    private Integer isWeighted;
+
+    /** 商品关键词标签（以数组传入，数据库以 JSON 数组保存） */
+    private List<String> keywords;
     private List<GoodsAddSkuBo> specList;
 
 }

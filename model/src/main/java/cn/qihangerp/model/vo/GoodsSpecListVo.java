@@ -30,6 +30,10 @@ public class GoodsSpecListVo {
     private String barCode;
     /** 是否称重商品：0计件/1计重 */
     private Integer isWeighted;
+    /** 商品分类ID */
+    private Long categoryId;
+    /** 商品关键词标签（JSON 数组字符串） */
+    private String keywords;
 
     /** 供应商报价（当传入supplierId时返回） */
     private BigDecimal supplierPrice;

@@ -17,10 +17,11 @@
             </el-input>
           </div>
           <div class="toolbar-actions">
-            <el-button size="small" @click="goTo('/pos/scan-stock')">扫码出入库</el-button>
-            <el-button size="small" @click="goTo('/pos/price-tag')">称重价签</el-button>
+            <button class="cat-item" @click="goTo('/pos/scan-stock')">扫码出入库</button>
+            <button class="cat-item" @click="goTo('/pos/price-tag')">称重价签</button>
+            <button class="cat-item" @click="openAiRecognize()">AI 识别商品</button>
           </div>
-          <div class="categories">
+          <div v-if="categories.length > 0" class="categories">
             <div
               class="cat-item"
               :class="{ active: selectedCategory === 'all' }"
@@ -369,11 +370,19 @@
         </div>
       </template>
     </el-dialog>
+
+    <PosAiRecognizeDialog
+      ref="aiDialogRef"
+      v-model="aiDialogVisible"
+      :initial-keyword="aiKeyword"
+      :initial-weight="aiInitialWeight"
+      @confirm="handleAiConfirm"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Search, Loading, Goods, Picture, Plus, Minus, Close,
@@ -386,6 +395,7 @@ import { listCategory } from '@/api/goods/category'
 import { resolveScanGoods, type PosScanGoods } from '@/api/pos/scan'
 import { hardwareAPI, isElectron } from '@/api/hardware'
 import { useBarcodeScanner } from '@/utils/barcodeScanner'
+import PosAiRecognizeDialog from './components/PosAiRecognizeDialog.vue'
 
 interface InventoryInfo {
   skuId: string
@@ -433,6 +443,7 @@ interface SkuItem {
 
 const products = ref<Product[]>([])
 const categories = ref<any[]>([])
+const allCategories = ref<any[]>([])
 const loading = ref(false)
 const hasMore = ref(false)
 const pageNum = ref(1)
@@ -443,6 +454,10 @@ const cartItems = ref<any[]>([])
 const showPaymentDialog = ref(false)
 const showSuccessDialog = ref(false)
 const showSkuDialog = ref(false)
+const aiDialogVisible = ref(false)
+const aiKeyword = ref('')
+const aiInitialWeight = ref<number | undefined>(undefined)
+const aiDialogRef = ref<InstanceType<typeof PosAiRecognizeDialog> | null>(null)
 const selectedPay = ref('')
 const lastOrderNo = ref('')
 const lastOrderAmount = ref(0)
@@ -462,14 +477,20 @@ const payMethods = [
 const filteredProducts = computed(() => {
   let result = products.value
   if (selectedCategory.value !== 'all') {
-    result = result.filter(p => p.categoryId === selectedCategory.value)
+    const catId = Number(selectedCategory.value)
+    const catIds = new Set<number>([catId])
+    allCategories.value.forEach(c => {
+      if (Number(c.parentId) === catId) catIds.add(Number(c.id))
+    })
+    result = result.filter(p => catIds.has(Number(p.categoryId)))
   }
   if (searchKeyword.value) {
     const kw = searchKeyword.value.toLowerCase()
     result = result.filter(p =>
       p.name?.toLowerCase().includes(kw) ||
       p.goodsNum?.toLowerCase().includes(kw) ||
-      p.barCode?.toLowerCase().includes(kw)
+      p.barCode?.toLowerCase().includes(kw) ||
+      (p as any).keywords?.toLowerCase().includes(kw)
     )
   }
   return result
@@ -623,7 +644,10 @@ async function preloadInventory() {
 async function loadCategories() {
   try {
     const res: any = await listCategory({})
-    categories.value = res.rows || []
+    allCategories.value = res.rows || []
+    categories.value = allCategories.value
+      .filter(c => Number(c.parentId) === 0)
+      .sort((a, b) => String(a.number || '').localeCompare(String(b.number || '')))
   } catch (e) {
     console.error(e)
   }
@@ -968,9 +992,23 @@ async function addScannedGoodsToCart(goods: PosScanGoods, code: string) {
   })
 }
 
+function openAiRecognize(keyword = '', weight?: number) {
+  aiKeyword.value = keyword
+  aiInitialWeight.value = weight
+  aiDialogVisible.value = true
+}
+
+function handleAiConfirm(item: any) {
+  addToCartWithItem(item)
+}
+
 async function handleBarcode(code: string) {
   const clean = String(code || '').trim()
   if (!clean) return
+  if (aiDialogVisible.value) {
+    aiDialogRef.value?.scanBarcode(clean)
+    return
+  }
   // 优先请求后端解析：支持未在首页加载的商品、批次条码及含重量 EAN-13 条码
   try {
     const goods = await resolveScanGoods(clean)
@@ -980,16 +1018,14 @@ async function handleBarcode(code: string) {
   } catch (e: any) {
     const msg = e?.response?.data?.msg || ''
     if (msg && msg.includes('未找到')) {
-      searchKeyword.value = clean
-      ElMessage.warning(`条码 ${clean} 未匹配到商品，已转入搜索框`)
+      openAiRecognize(clean, parseWeightBarcode(clean))
       return
     }
     console.warn('后端条码解析失败，回退本地匹配', e)
   }
   const hit = findSkuByBarcode(clean)
   if (!hit) {
-    searchKeyword.value = clean
-    ElMessage.warning(`条码 ${clean} 未匹配到商品，已转入搜索框`)
+    openAiRecognize(clean, parseWeightBarcode(clean))
     return
   }
   if (hit.sku) {
@@ -999,6 +1035,14 @@ async function handleBarcode(code: string) {
   } else {
     await addToCart(hit.product)
   }
+}
+
+/** 含重量 EAN-13 条码（2 + 5位商品码 + 5位克重 + 1位校验位）中提取重量(kg) */
+function parseWeightBarcode(code: string): number | undefined {
+  const m = /^2(\d{5})(\d{5})\d$/.exec(code)
+  if (!m) return undefined
+  const grams = Number(m[2])
+  return grams > 0 ? grams / 1000 : undefined
 }
 
 // 桌面端与浏览器端统一订阅扫码枪
@@ -1016,9 +1060,21 @@ function loadMore() {
   }
 }
 
+let stopScaleListener: (() => void) | null = null
+
 onMounted(() => {
   loadProducts()
   loadCategories()
+  // 电子秤「放上商品」自动调起 AI 识别弹窗（开关在硬件设置页控制）
+  stopScaleListener = hardwareAPI.onScaleItemPlaced(({ weightKg }) => {
+    if (!desktop || aiDialogVisible.value || showPaymentDialog.value || showSuccessDialog.value || showSkuDialog.value) return
+    openAiRecognize('', weightKg)
+  })
+})
+
+onUnmounted(() => {
+  stopScaleListener?.()
+  stopScaleListener = null
 })
 </script>
 
@@ -1065,6 +1121,33 @@ onMounted(() => {
     flex-shrink: 0;
   }
 
+  .cat-item {
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: #606266;
+    background: #f5f7fa;
+    border: 1px solid #e4e7ed;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.2s;
+
+    &:hover {
+      color: #303133;
+      background: #ecf5ff;
+      border-color: #B4471D;
+    }
+
+    &.active {
+      color: #ffffff;
+      background: #B4471D;
+      border-color: #B4471D;
+    }
+  }
+
   .search-box {
     width: 280px;
     flex-shrink: 0;
@@ -1099,37 +1182,12 @@ onMounted(() => {
 
   .categories {
     display: flex;
-    gap: 6px;
+    gap: 8px;
     overflow-x: auto;
     flex: 1;
 
     &::-webkit-scrollbar {
       height: 0;
-    }
-
-    .cat-item {
-      padding: 8px 18px;
-      border-radius: 20px;
-      font-size: 14px;
-      font-weight: 500;
-      color: #606266;
-      background: #f5f7fa;
-      border: 1px solid #e4e7ed;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.2s;
-
-      &:hover {
-        color: #303133;
-        background: #ecf5ff;
-        border-color: #B4471D;
-      }
-
-      &.active {
-        color: #ffffff;
-        background: #B4471D;
-        border-color: #B4471D;
-      }
     }
   }
 }

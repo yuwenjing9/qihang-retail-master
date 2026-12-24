@@ -3,7 +3,7 @@
     <div class="page-head">
       <div>
         <h2>称重打印价签</h2>
-        <p>扫码或 AI 识别商品 → 读秤取稳定重量 → 生成含重量条码并打印价签</p>
+        <p>扫码 / 按类别选择 / 关键词或 AI 识别商品 → 读秤取稳定重量 → 核算总价并打印价签</p>
       </div>
       <el-tag :type="desktop ? 'success' : 'info'">
         {{ desktop ? '桌面端硬件已就绪' : '浏览器模式：可预览价签，打印需在桌面端' }}
@@ -28,13 +28,14 @@
         </el-input>
 
         <div class="ai-row">
-          <el-button :loading="aiLoading" @click="triggerAiRecognize" :disabled="!desktop">
-            <el-icon><PriceTag /></el-icon> AI 识别称重商品
+          <el-button type="primary" @click="openPicker('category')">
+            <el-icon><Grid /></el-icon> 按商品类别选择
           </el-button>
-          <input ref="fileInputRef" type="file" accept="image/*" capture="environment" hidden @change="onAiImageChange" />
-          <span class="hint">需接入视觉模型后启用，当前保留调用链路</span>
+          <el-button @click="openPicker('search')">
+            <el-icon><Search /></el-icon> 名称 / 关键词 / AI 识别
+          </el-button>
+          <span class="hint">不用 AI 也能按大类 → 中类或关键词选出商品，再称重核价</span>
         </div>
-        <el-alert v-if="aiMessage" :title="aiMessage" :type="aiEnabled ? 'success' : 'info'" show-icon :closable="false" />
 
         <div v-if="goods" class="goods-info">
           <div class="goods-name">{{ goods.goodsName }} <span v-if="goods.skuName">{{ goods.skuName }}</span></div>
@@ -93,21 +94,30 @@
         <div class="label-barcode">{{ tagBarcode || '（无条码）' }}</div>
       </div>
     </div>
+
+    <PosAiRecognizeDialog
+      v-model="aiDialogVisible"
+      :initial-tab="aiDialogTab"
+      :initial-keyword="aiInitialKeyword"
+      :initial-weight="weightKg"
+      confirm-text="选用此商品"
+      @confirm="onGoodsSelected"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
-import { PriceTag, Box } from '@element-plus/icons-vue'
+import { Grid, Search, Box } from '@element-plus/icons-vue'
 import { hardwareAPI, isElectron } from '@/api/hardware'
 import {
   buildWeightedBarcode,
-  recognizeWeightedGoods,
   resolveScanGoods,
   type PosScanGoods
 } from '@/api/pos/scan'
 import { useBarcodeScanner } from '@/utils/barcodeScanner'
+import PosAiRecognizeDialog from '@/views/pos/components/PosAiRecognizeDialog.vue'
 
 const desktop = isElectron()
 const barcode = ref('')
@@ -115,10 +125,9 @@ const barcodeInputRef = ref<InstanceType<typeof import('element-plus')['ElInput'
 const loading = ref(false)
 const scaleLoading = ref(false)
 const printing = ref(false)
-const aiLoading = ref(false)
-const aiMessage = ref('')
-const aiEnabled = ref(false)
-const fileInputRef = ref<HTMLInputElement | null>(null)
+const aiDialogVisible = ref(false)
+const aiDialogTab = ref<'search' | 'category'>('category')
+const aiInitialKeyword = ref('')
 
 const goods = ref<PosScanGoods | null>(null)
 const weightKg = ref(0.5)
@@ -165,8 +174,11 @@ async function handleScan(code: string) {
     await refreshTagBarcode()
     barcode.value = ''
     barcodeInputRef.value?.focus()
-  } catch (e: any) {
-    ElMessage.error(e?.message || e?.response?.data?.msg || '未找到该条码对应的商品')
+  } catch {
+    // 条码无法精确匹配时，自动弹出类别/关键词选择，保证仍能称重核价
+    aiInitialKeyword.value = clean
+    aiDialogTab.value = 'search'
+    aiDialogVisible.value = true
   } finally {
     loading.value = false
   }
@@ -218,35 +230,33 @@ async function handlePrint() {
   }
 }
 
-function triggerAiRecognize() {
-  fileInputRef.value?.click()
+function openPicker(tab: 'search' | 'category') {
+  aiDialogTab.value = tab
+  aiInitialKeyword.value = ''
+  aiDialogVisible.value = true
 }
 
-async function onAiImageChange(e: Event) {
-  const input = e.target as HTMLInputElement
-  const file = input.files?.[0]
-  if (!file) return
-  aiLoading.value = true
-  aiMessage.value = ''
-  try {
-    const base64 = await new Promise<string>((resolve, reject) => {
-      const reader = new FileReader()
-      reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '')
-      reader.onerror = () => reject(new Error('读取图片失败'))
-      reader.readAsDataURL(file)
-    })
-    const res = await recognizeWeightedGoods(base64)
-    aiEnabled.value = !!res.enabled
-    aiMessage.value = res.message || (res.candidates?.length ? `识别到 ${res.candidates.length} 个候选商品` : '未识别到商品')
-    if (res.candidates?.length) {
-      goods.value = res.candidates[0]
-    }
-  } catch (err: any) {
-    aiMessage.value = err?.message || 'AI 识别请求失败'
-  } finally {
-    aiLoading.value = false
-    input.value = ''
+function onGoodsSelected(item: {
+  goodsId: number
+  skuId: string
+  name: string
+  skuName: string
+  price: number
+  barCode: string
+  isWeighted: boolean
+  weight?: number
+}) {
+  goods.value = {
+    goodsId: item.goodsId,
+    skuId: Number(item.skuId),
+    goodsName: item.name,
+    skuName: item.skuName,
+    barCode: item.barCode,
+    retailPrice: item.price,
+    isWeighted: item.isWeighted ? 1 : 0
   }
+  if (item.weight && item.weight > 0) weightKg.value = item.weight
+  ElMessage.success(`已选择「${item.name}」，当前总价 ¥${totalPrice.value.toFixed(2)}`)
 }
 
 useBarcodeScanner((code) => {

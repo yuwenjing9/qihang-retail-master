@@ -119,6 +119,18 @@ body,
   padding: 20px;
 }
 
+/* 后台管理表格：列内文字与操作列按钮统一放大到 16px（操作列小按钮默认 12px、单元格默认 14px，统一调大更易读） */
+.app-container {
+  .el-table {
+    font-size: 16px;
+
+    .el-button,
+    .el-button--small {
+      font-size: 16px;
+    }
+  }
+}
+
 .link-type,
 .link-type:focus {
   color: #337ab7;

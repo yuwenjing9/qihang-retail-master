@@ -62,3 +62,56 @@ export function recognizeWeightedGoods(imageBase64: string) {
     data: { imageBase64 }
   })
 }
+
+export interface PosAiCandidate {
+  skuId: string
+  goodsId: number
+  goodsName: string
+  skuName?: string
+  skuCode?: string
+  barCode?: string
+  retailPrice?: number
+  isWeighted?: number
+  availableQuantity?: number
+  matchScore?: number
+  matchReason?: string
+  colorImage?: string
+  categoryId?: number
+  keywords?: string
+}
+
+export interface PosAiMatchResult {
+  engine: string
+  message?: string
+  keyword?: string
+  candidates: PosAiCandidate[]
+}
+
+export interface PosCategory {
+  id: number
+  number: string
+  name: string
+  parentId: number
+  remark?: string
+  sort?: number
+}
+
+export function matchAiGoods(data: {
+  keyword?: string
+  imageBase64?: string
+  limit?: number
+  categoryId?: number
+}) {
+  return request<any, PosAiMatchResult>({
+    url: '/pos-api/ai/match-goods',
+    method: 'post',
+    data
+  })
+}
+
+export function listPosCategories() {
+  return request<any, PosCategory[]>({
+    url: '/pos-api/goods/categories',
+    method: 'get'
+  })
+}

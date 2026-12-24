@@ -41,7 +41,7 @@
             <result property="attr3" column="attr3" jdbcType="VARCHAR"/>
             <result property="attr4" column="attr4" jdbcType="VARCHAR"/>
             <result property="attr5" column="attr5" jdbcType="VARCHAR"/>
-            <result property="linkUrl" column="link_url" jdbcType="VARCHAR"/>
+            <result property="keywords" column="link_url" jdbcType="VARCHAR"/>
             <result property="lowQty" column="low_qty" jdbcType="INTEGER"/>
             <result property="highQty" column="high_qty" jdbcType="INTEGER"/>
             <result property="createBy" column="create_by" jdbcType="VARCHAR"/>
@@ -68,6 +68,8 @@
         <result property="purPrice"    column="pur_price"    />
         <result property="barCode"    column="bar_code"    />
         <result property="isWeighted"    column="is_weighted"    />
+        <result property="categoryId"    column="category_id"    />
+        <result property="keywords"      column="keywords"       />
     </resultMap>
 
     <sql id="Base_Column_List">
@@ -100,9 +102,10 @@
         </where>
     </select>
     <select id="searchGoodsSpec" resultMap="GoodsSpecListVoResult">
-        SELECT g.id as goods_id,g.`name`,g.is_weighted,spec.id as sku_id,spec.price_type,spec.outer_erp_goods_id,spec.outer_erp_sku_id,spec.`sku_name`,
+        SELECT g.id as goods_id,g.`name`,g.is_weighted,g.category_id,g.link_url as keywords,
+               spec.id as sku_id,spec.price_type,spec.outer_erp_goods_id,spec.outer_erp_sku_id,spec.`sku_name`,
                spec.sku_code,spec.bar_code,spec.color_value,spec.color_image,spec.size_value,spec.style_value,
-               spec.retail_price,spec.pur_price,spec.goods_name
+               spec.retail_price,spec.pur_price,COALESCE(g.`name`, spec.goods_name) as goods_name
         FROM `o_goods_sku` as spec
         LEFT JOIN o_goods as g on g.id = spec.goods_id
         <where>
@@ -113,6 +116,7 @@
                 and
                 (
                 g.name like concat('%', #{keyword}, '%')
+                or g.link_url like concat('%', #{keyword}, '%')
                 or spec.sku_name like concat('%', #{keyword}, '%')
                 or g.goods_num like concat(#{keyword}, '%')
                 or spec.sku_code like concat(#{keyword}, '%')
