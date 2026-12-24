@@ -31,7 +31,7 @@ export function createWindow(url: string, config: AppConfig): BrowserWindow {
     frame: winCfg.frame !== false,
     autoHideMenuBar: true,
     backgroundColor: '#f5f7fa',
-    title: '启航零售ERP-收银端',
+    title: '邻里鲜仓ERP-收银端',
     // 打包态任务栏图标来自 exe 内嵌图标（electron-builder 的 win.icon），无需这里指定；
     // 但开发态进程是 electron.exe，不设这个就会顶着 Electron 的默认图标
     icon: path.join(__dirname, '../build/icon.ico'),

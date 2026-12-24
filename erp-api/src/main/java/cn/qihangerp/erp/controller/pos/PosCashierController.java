@@ -25,6 +25,7 @@ public class PosCashierController extends BaseController {
 
     private final OOrderService orderService;
     private final OGoodsInventoryService goodsInventoryService;
+    private final OmsShopMemberService memberService;
     private final ErpStockOutService stockOutService;
     private final ErpStockOutItemService stockOutItemService;
 
@@ -119,6 +120,25 @@ public class PosCashierController extends BaseController {
             if (!lockInventory(item.getSkuId(), item.getQuantity())) {
                 throw new RuntimeException("SKU[" + item.getSkuId() + "]库存不足，锁定失败");
             }
+        }
+
+        // 会员积分与消费统计：1 元 = 1 积分，不足 1 元舍弃
+        if (request.getMemberId() != null) {
+            OmsShopMember member = memberService.getById(request.getMemberId());
+            if (member == null) {
+                return AjaxResult.error("会员不存在");
+            }
+            BigDecimal payAmount = BigDecimal.valueOf(request.getPayAmount() == null ? 0 : request.getPayAmount());
+            int earnedPoints = payAmount.setScale(0, RoundingMode.DOWN).intValue();
+            OmsShopMember update = new OmsShopMember();
+            update.setId(member.getId());
+            update.setPoints((member.getPoints() == null ? 0 : member.getPoints()) + earnedPoints);
+            update.setTotalConsumption((member.getTotalConsumption() == null ? BigDecimal.ZERO : member.getTotalConsumption())
+                    .add(payAmount).setScale(2, RoundingMode.HALF_UP));
+            update.setVisitCount((member.getVisitCount() == null ? 0 : member.getVisitCount()) + 1);
+            update.setLastVisitTime(now);
+            update.setUpdateOn(now);
+            memberService.updateById(update);
         }
 
         return AjaxResult.success(order.getId());
@@ -255,6 +275,7 @@ public class PosCashierController extends BaseController {
         private String orderNo;
         private Double payAmount;
         private String payMethod;
+        private Long memberId;
         private List<PosOrderItemRequest> items;
     }
 

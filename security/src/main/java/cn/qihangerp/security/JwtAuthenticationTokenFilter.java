@@ -77,6 +77,7 @@ public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
     }
 
     private void fallback(String message, HttpServletResponse response) {
+        response.setStatus(HttpStatus.UNAUTHORIZED);
         response.setCharacterEncoding("UTF-8");
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         PrintWriter writer = null;

@@ -177,7 +177,7 @@ export async function buildReceiptHtml(data: ReceiptData = {}, opts: ReceiptHtml
   .qrimg svg { width: 100%; height: 100%; display: block; }
 </style></head>
 <body>
-  <div class="hd">${esc(opts.headerText || '启航零售')}</div>
+  <div class="hd">${esc(opts.headerText || '邻里鲜仓')}</div>
   <div class="hd sub">${head.join('')}</div>
   <hr>
   <table>${itemRows || '<tr><td colspan="3" class="sub" style="text-align:center">（无商品明细）</td></tr>'}</table>

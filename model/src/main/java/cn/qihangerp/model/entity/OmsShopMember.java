@@ -6,6 +6,8 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 /**
@@ -48,6 +50,30 @@ public class OmsShopMember {
     private Integer status;
 
     private String remark;
+
+    /** 性别：0未知/1男/2女 */
+    private Integer gender;
+
+    private LocalDate birthday;
+
+    private Long levelId;
+
+    private String levelName;
+
+    /** 累计消费金额 */
+    private BigDecimal totalConsumption;
+
+    /** 消费次数 */
+    private Integer visitCount;
+
+    /** 当前积分 */
+    private Integer points;
+
+    /** 储值余额 */
+    private BigDecimal storedBalance;
+
+    /** 最后消费时间 */
+    private LocalDateTime lastVisitTime;
 
     private LocalDateTime createOn;
 

@@ -25,6 +25,81 @@
   min-width: 200px;
 }
 
+/* 后台管理列表页：统一放大顶部搜索栏控件与工具栏按钮（仅作用于 .app-container，不影响 POS 与表格内按钮） */
+.app-container {
+  .el-form {
+    .el-input__wrapper,
+    .el-select__wrapper,
+    .el-input--small .el-input__wrapper,
+    .el-select--small .el-select__wrapper,
+    .el-date-editor.el-input--small .el-input__wrapper,
+    .el-range-editor.el-input__wrapper {
+      height: 40px;
+      min-height: 40px;
+    }
+
+    .el-input__inner,
+    .el-select__selected-item {
+      font-size: 14px;
+    }
+
+    .el-form-item__label,
+    .el-form-item--small .el-form-item__label,
+    .el-form-item__content,
+    .el-form-item--small .el-form-item__content {
+      line-height: 40px;
+      font-size: 14px;
+    }
+
+    .el-form-item {
+      margin-bottom: 16px;
+    }
+
+    /* 搜索 / 重置按钮 */
+    .el-button,
+    .el-button--small {
+      height: 40px;
+      padding: 0 18px;
+      font-size: 14px;
+    }
+  }
+
+  /* 工具栏：新增 / 修改 / 删除等按钮 */
+  .el-row.mb8 .el-button,
+  .el-row.mb8 .el-button--small {
+    height: 38px;
+    padding: 0 16px;
+    font-size: 14px;
+  }
+}
+
+/* 列设置（显示/隐藏）弹框：收紧穿梭框布局，避免右侧大块空白 */
+.column-dialog {
+  .el-transfer-panel {
+    width: 190px;
+  }
+  .el-transfer__buttons {
+    padding: 0 12px;
+    display: inline-block;
+    vertical-align: middle;
+  }
+  .el-transfer__button {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    margin: 0;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    vertical-align: middle;
+  }
+  .el-transfer__button:nth-child(2) {
+    margin: 12px 0 0 0;
+  }
+}
+
 * {
   margin: 0;
   padding: 0;

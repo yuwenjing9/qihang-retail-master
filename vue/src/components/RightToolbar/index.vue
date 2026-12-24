@@ -17,7 +17,7 @@
         </el-button>
       </el-tooltip>
     </el-row>
-    <el-dialog :title="title" v-model="open" append-to-body>
+    <el-dialog :title="title" v-model="open" append-to-body width="520px" class="column-dialog">
       <el-transfer
         :titles="['显示', '隐藏']"
         v-model="value"
@@ -105,13 +105,4 @@ function showColumn() {
 </script>
 
 <style scoped>
-:deep(.el-transfer__button) {
-  border-radius: 50%;
-  padding: 12px;
-  display: block;
-  margin-left: 0px;
-}
-:deep(.el-transfer__button:first-child) {
-  margin-bottom: 10px;
-}
 </style>

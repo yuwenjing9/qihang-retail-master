@@ -108,6 +108,15 @@ public class PosMemberController extends BaseController {
         update.setAddress(member.getAddress());
         update.setStatus(member.getStatus() != null ? member.getStatus() : existing.getStatus());
         update.setRemark(member.getRemark());
+        update.setGender(member.getGender());
+        update.setBirthday(member.getBirthday());
+        update.setLevelId(member.getLevelId());
+        update.setLevelName(member.getLevelName());
+        update.setTotalConsumption(member.getTotalConsumption());
+        update.setVisitCount(member.getVisitCount());
+        update.setPoints(member.getPoints());
+        update.setStoredBalance(member.getStoredBalance());
+        update.setLastVisitTime(member.getLastVisitTime());
         update.setUpdateOn(LocalDateTime.now());
         return toAjax(memberService.updateById(update));
     }

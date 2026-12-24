@@ -302,6 +302,32 @@
             <span>{{ m.name }}</span>
           </div>
         </div>
+
+        <div class="member-section">
+          <div class="member-title">会员信息（可选）</div>
+          <el-input
+            v-model="memberPhoneInput"
+            placeholder="输入会员手机号查询"
+            clearable
+            @keyup.enter="searchMember"
+          >
+            <template #prefix><el-icon><User /></el-icon></template>
+            <template #append>
+              <el-button :loading="memberSearching" @click="searchMember">查询</el-button>
+            </template>
+          </el-input>
+          <div v-if="checkoutMember" class="member-card">
+            <div class="member-row">
+              <span class="member-name">{{ checkoutMember.name || checkoutMember.phone }}</span>
+              <span class="member-phone">{{ checkoutMember.phone }}</span>
+            </div>
+            <div class="member-row member-stats">
+              <span>当前积分 <b>{{ checkoutMember.points ?? 0 }}</b></span>
+              <span class="earn-points">本单预计 +{{ earnedPoints }} 积分</span>
+            </div>
+          </div>
+          <div v-else-if="memberTip" class="member-tip">{{ memberTip }}</div>
+        </div>
       </div>
       <template #footer>
         <el-button @click="showPaymentDialog = false">取消</el-button>
@@ -352,12 +378,11 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   Search, Loading, Goods, Picture, Plus, Minus, Close,
   ShoppingCart, Delete, Wallet, CreditCard, Money, CircleCheckFilled,
-  CollectionTag, Postcard, Box, Printer
+  CollectionTag, Postcard, Box, Printer, User
 } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router'
-import { getGoodsList, getSkuInventory, getSkuInventoryBatches, batchSkuInventory } from '@/api/pos/pos'
+import { getGoodsList, getSkuInventory, getSkuInventoryBatches, batchSkuInventory, getMemberByPhone, submitOrder } from '@/api/pos/pos'
 import { listCategory } from '@/api/goods/category'
-import { submitOrder } from '@/api/pos/pos'
 import { resolveScanGoods, type PosScanGoods } from '@/api/pos/scan'
 import { hardwareAPI, isElectron } from '@/api/hardware'
 import { useBarcodeScanner } from '@/utils/barcodeScanner'
@@ -462,6 +487,40 @@ const subtotal = computed(() => cartItems.value.reduce((s, i) => {
   return s + i.price * qty
 }, 0))
 const finalAmount = computed(() => Math.max(0, subtotal.value))
+
+// 结账会员与积分：1 元 = 1 积分，不足 1 元舍弃
+const memberPhoneInput = ref('')
+const checkoutMember = ref<any>(null)
+const memberTip = ref('')
+const memberSearching = ref(false)
+const earnedPoints = computed(() => Math.floor(finalAmount.value))
+
+async function searchMember() {
+  const phone = memberPhoneInput.value.trim()
+  if (!phone) {
+    checkoutMember.value = null
+    memberTip.value = ''
+    return
+  }
+  memberSearching.value = true
+  memberTip.value = ''
+  try {
+    const res: any = await getMemberByPhone(phone, 0)
+    checkoutMember.value = res?.data ?? res
+    memberTip.value = ''
+  } catch (e: any) {
+    checkoutMember.value = null
+    memberTip.value = e?.response?.data?.msg || e?.message || '未找到该会员'
+  } finally {
+    memberSearching.value = false
+  }
+}
+
+function resetCheckoutMember() {
+  memberPhoneInput.value = ''
+  checkoutMember.value = null
+  memberTip.value = ''
+}
 
 function formatPrice(price: any) {
   if (price === null || price === undefined) return '0.00'
@@ -772,6 +831,7 @@ function openCheckout() {
     return
   }
   selectedPay.value = ''
+  resetCheckoutMember()
   showPaymentDialog.value = true
 }
 
@@ -801,6 +861,7 @@ async function confirmPay() {
       })),
       payAmount,
       payMethod: selectedPay.value,
+      memberId: checkoutMember.value?.id,
     })
     lastOrderNo.value = orderNo
     lastOrderAmount.value = payAmount
@@ -819,7 +880,7 @@ async function printReceipt(orderNo: string, items: any[], total: number, final:
   if (!isElectron()) return
   const payload = {
     title: '收银小票',
-    shopName: '启航零售',
+    shopName: '邻里鲜仓',
     orderNo,
     time: new Date().toLocaleString('zh-CN'),
     items: items.map(i => {
@@ -965,7 +1026,8 @@ onMounted(() => {
 .pos-root {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 56px);
+  height: 100%;
+  min-height: 0;
   background: #f5f7fa;
   color: #303133;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
@@ -974,6 +1036,8 @@ onMounted(() => {
 .pos-body {
   flex: 1;
   display: flex;
+  gap: 16px;
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -981,6 +1045,7 @@ onMounted(() => {
   flex: 1;
   display: flex;
   flex-direction: column;
+  min-height: 0;
   overflow: hidden;
   background: #f5f7fa;
 }
@@ -1071,6 +1136,7 @@ onMounted(() => {
 
 .product-grid {
   flex: 1;
+  min-height: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 12px;
@@ -1345,10 +1411,13 @@ onMounted(() => {
 .cart-area {
   width: 360px;
   background: #ffffff;
-  border-left: 1px solid #e4e7ed;
+  border: 1px solid #e4e7ed;
+  border-radius: 12px;
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .cart-header {
@@ -1357,6 +1426,7 @@ onMounted(() => {
   align-items: center;
   padding: 16px 20px;
   border-bottom: 1px solid #e4e7ed;
+  flex-shrink: 0;
 
   .cart-title {
     font-size: 16px;
@@ -1376,6 +1446,7 @@ onMounted(() => {
 
 .cart-empty {
   flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1390,6 +1461,7 @@ onMounted(() => {
 
 .cart-items {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: 12px;
 
@@ -1587,6 +1659,7 @@ onMounted(() => {
   gap: 10px;
   padding: 12px 20px 20px;
   background: #ffffff;
+  flex-shrink: 0;
 
   :deep(.el-button) {
     flex: 1;
@@ -1935,6 +2008,68 @@ onMounted(() => {
           font-size: 14px;
           font-weight: 500;
         }
+      }
+    }
+
+    .member-section {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid #ebeef5;
+
+      .member-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #303133;
+        margin-bottom: 10px;
+      }
+
+      .member-card {
+        margin-top: 10px;
+        padding: 12px 14px;
+        background: #f5f7fa;
+        border-radius: 10px;
+
+        .member-row {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+
+          & + .member-row {
+            margin-top: 8px;
+          }
+        }
+
+        .member-name {
+          font-size: 14px;
+          font-weight: 600;
+          color: #303133;
+        }
+
+        .member-phone {
+          font-size: 12px;
+          color: #909399;
+        }
+
+        .member-stats {
+          font-size: 12px;
+          color: #606266;
+
+          b {
+            color: #B4471D;
+            font-size: 14px;
+          }
+        }
+
+        .earn-points {
+          color: #67C23A;
+          font-weight: 600;
+        }
+      }
+
+      .member-tip {
+        margin-top: 8px;
+        font-size: 12px;
+        color: #E6A23C;
       }
     }
   }

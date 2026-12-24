@@ -164,7 +164,7 @@ export function buildReceipt(data: ReceiptData = {}, opts: BuildReceiptOptions =
     .align('center')
     .size(1, 1)
     .bold(true)
-    .line(opts.headerText || '启航零售')
+    .line(opts.headerText || '邻里鲜仓')
     .bold(false)
     .size(1, 1)
 

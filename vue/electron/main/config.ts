@@ -166,7 +166,7 @@ export const DEFAULT_CONFIG: Omit<PersistableConfig, never> = {
     driverName: '',
     qrBaseUrl: '',
     openDrawerOnPrint: false,
-    headerText: '启航零售',
+    headerText: '邻里鲜仓',
     footerText: '谢谢惠顾，欢迎再次光临'
   },
   cashDrawer: {

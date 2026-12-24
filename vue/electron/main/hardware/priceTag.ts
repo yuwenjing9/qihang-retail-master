@@ -112,7 +112,7 @@ export function buildPriceTagHtml(data: PriceTagData, settings: Partial<PriceTag
   .barcode-text { font-size: 6pt; letter-spacing: 0.4px; text-align: center; }
 </style></head><body><div class="tag">
   <div>
-    <div class="shop">${esc(data.shopName || '启航零售')}</div>
+    <div class="shop">${esc(data.shopName || '邻里鲜仓')}</div>
     <div class="name">${esc(data.goodsName || '称重商品')}</div>
     ${data.skuName ? `<div class="sku">${esc(data.skuName)}</div>` : ''}
   </div>

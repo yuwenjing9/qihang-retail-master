@@ -4,7 +4,7 @@
     <div class="welcome-card card">
       <div class="welcome-left">
         <h2>{{ greeting }}，{{ userStore.name || '管理员' }}</h2>
-        <p>{{ currentDate }} {{ currentTime }} · 欢迎使用启航零售ERP</p>
+        <p>{{ currentDate }} {{ currentTime }} · 欢迎使用邻里鲜仓ERP</p>
       </div>
       <div class="welcome-right">
         <el-button type="primary" size="large" @click="goPath('/pos/cashier')">

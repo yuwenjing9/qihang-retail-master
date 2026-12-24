@@ -1,4 +1,4 @@
-# 启航零售ERP — 零售数字化管理平台
+# 邻里鲜仓ERP — 零售数字化管理平台
 
 > **开源、轻量、可扩展的零售业务管理平台。基于电商ERP扩展，支持线上电商订单管理 + 线下POS收银 + 即时零售对接（美团闪购/淘宝闪购/京东到家/抖音小时达）。帮助零售商实现商品、采购、库存、销售、会员全链路数字化管理。**
 
@@ -34,9 +34,9 @@
 
 ## 一、系统概述
 
-### 1.1 什么是启航零售ERP？
+### 1.1 什么是邻里鲜仓ERP？
 
-启航零售ERP 是一个面向零售企业的开源业务管理平台。它将零售企业最核心的**商品管理、采购管理、库存管理、销售管理、售后管理、会员管理**等环节整合到一个统一平台，帮助零售商实现从进货到销售的全链路数字化。
+邻里鲜仓ERP 是一个面向零售企业的开源业务管理平台。它将零售企业最核心的**商品管理、采购管理、库存管理、销售管理、售后管理、会员管理**等环节整合到一个统一平台，帮助零售商实现从进货到销售的全链路数字化。
 
 **当前状态**：已实现电商ERP核心功能（OMS订单管理、商品/库存/采购/供应商/仓储），正在扩展线下POS收银和即时零售对接能力。
 
@@ -57,7 +57,7 @@
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│                    启航零售ERP                                │
+│                    邻里鲜仓ERP                                │
 │  ┌─────────────────┐  ┌─────────────────┐  ┌──────────────┐│
 │  │  电商ERP（已有）  │  │  POS收银（开发中） │  │ 即时零售（规划）││
 │  │  · OMS订单管理   │  │  · 收银台        │  │ · 美团闪购    ││
@@ -1059,7 +1059,7 @@ RedisConnectionFailureException: Unable to connect to Redis
 
 | 项目               | 定位                 | 官网                                                                | Gitee | GitHub                                              |
 |:-------------------|:---------------------|:--------------------------------------------------------------------|:------|:----------------------------------------------------|
-| **启航零售ERP ⬅** | **线下零售管理平台** | [官网](https://qihangerp.cn/open/retail-erp.html?utm_source=retail) | [Gitee](https://gitee.com/qiliping/qihang-retail) | [GitHub](https://github.com/zeasin/qihang-retail)   |
+| **邻里鲜仓ERP ⬅** | **线下零售管理平台** | [官网](https://qihangerp.cn/open/retail-erp.html?utm_source=retail) | [Gitee](https://gitee.com/qiliping/qihang-retail) | [GitHub](https://github.com/zeasin/qihang-retail)   |
 | 启航电商ERP        | 电商业务 AI 底座     | [官网](https://qihangerp.cn/open/erp.html?utm_source=retail)                          | [Gitee](https://gitee.com/qiliping/qihang-erp-open) | [GitHub](https://github.com/zeasin/qihang-erp-open) |
 | OMS 订单中台       | 轻量级订单管理       | [官网](https://qihangerp.cn/open/oms.html?utm_source=retail)                          | [Gitee](https://gitee.com/qiliping/qihang-oms) | [GitHub](https://github.com/zeasin/qihang-oms)      |
 | 启航跨境电商ERP    | 跨境电商专用版       | [官网](https://qihangerp.cn/open/cross-border.html?utm_source=retail)                 | [Gitee](https://gitee.com/qiliping/qihang-cb-erp) | [GitHub](https://github.com/zeasin/qihang-cb-erp)                                          |
@@ -1075,6 +1075,6 @@ RedisConnectionFailureException: Unable to connect to Redis
 | 💼 企业版       | [https://qihangerp.cn/enterprise/](https://qihangerp.cn/enterprise/?utm_source=retail) |
 ---
 
-> 💖 启航零售ERP 持续开源迭代中。如果项目对您有帮助，请点个 **Star ⭐** 给予鼓励！
+> 💖 邻里鲜仓ERP 持续开源迭代中。如果项目对您有帮助，请点个 **Star ⭐** 给予鼓励！
 > 
 > 项目还在成长阶段，如有任何问题或建议，欢迎提交 [Issue](https://github.com/zeasin/qihang-retail/issues) 反馈。

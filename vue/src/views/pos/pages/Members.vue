@@ -38,6 +38,17 @@
         </template>
       </el-table-column>
       <el-table-column prop="name" label="姓名" width="120" />
+      <el-table-column prop="points" label="积分" width="90" align="center">
+        <template #default="{ row }">
+          <span class="member-points">{{ row.points ?? 0 }}</span>
+        </template>
+      </el-table-column>
+      <el-table-column prop="totalConsumption" label="累计消费" width="120" align="right">
+        <template #default="{ row }">¥{{ Number(row.totalConsumption ?? 0).toFixed(2) }}</template>
+      </el-table-column>
+      <el-table-column prop="visitCount" label="消费次数" width="90" align="center">
+        <template #default="{ row }">{{ row.visitCount ?? 0 }}</template>
+      </el-table-column>
       <el-table-column prop="status" label="状态" width="90" align="center">
         <template #default="{ row }">
           <el-tag :type="row.status === 1 ? 'success' : 'info'">{{ row.status === 1 ? '已确认' : '未确认' }}</el-tag>
@@ -130,6 +141,11 @@
           <el-descriptions-item label="城市">{{ currentMember.city || '-' }}</el-descriptions-item>
           <el-descriptions-item label="区">{{ currentMember.county || '-' }}</el-descriptions-item>
           <el-descriptions-item label="地址" :span="2">{{ currentMember.address || '-' }}</el-descriptions-item>
+          <el-descriptions-item label="当前积分">{{ currentMember.points ?? 0 }}</el-descriptions-item>
+          <el-descriptions-item label="累计消费">¥{{ Number(currentMember.totalConsumption ?? 0).toFixed(2) }}</el-descriptions-item>
+          <el-descriptions-item label="消费次数">{{ currentMember.visitCount ?? 0 }}</el-descriptions-item>
+          <el-descriptions-item label="储值余额">¥{{ Number(currentMember.storedBalance ?? 0).toFixed(2) }}</el-descriptions-item>
+          <el-descriptions-item label="最后消费时间">{{ formatDateTime(currentMember.lastVisitTime) }}</el-descriptions-item>
           <el-descriptions-item label="备注" :span="2">{{ currentMember.remark || '-' }}</el-descriptions-item>
           <el-descriptions-item label="注册时间">{{ formatDateTime(currentMember.createOn) }}</el-descriptions-item>
           <el-descriptions-item label="更新时间">{{ formatDateTime(currentMember.updateOn) }}</el-descriptions-item>
@@ -367,6 +383,11 @@ async function viewDetail(row: any) {
   &:hover {
     text-decoration: underline;
   }
+}
+
+.member-points {
+  color: #B4471D;
+  font-weight: 600;
 }
 
 .pagination {

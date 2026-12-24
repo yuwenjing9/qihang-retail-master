@@ -1,4 +1,4 @@
-# 启航零售ERP — Electron桌面端设计文档
+# 邻里鲜仓ERP — Electron桌面端设计文档
 
 | 项 | 内容 |
 |---|---|
@@ -13,7 +13,7 @@
 
 ### 1.1 产品定位
 
-Electron桌面端是启航零售ERP的**本地安装版本**，提供完整的管理后台和POS收银功能。作为纯前端壳，所有业务逻辑调用Java后端API，Electron只负责UI渲染和硬件驱动对接。
+Electron桌面端是邻里鲜仓ERP的**本地安装版本**，提供完整的管理后台和POS收银功能。作为纯前端壳，所有业务逻辑调用Java后端API，Electron只负责UI渲染和硬件驱动对接。
 
 ### 1.2 核心原则
 
@@ -421,7 +421,7 @@ export class PrinterDriver {
   // 测试打印
   async testPrint(): Promise<void> {
     const testData: ReceiptData = {
-      storeName: '启航零售',
+      storeName: '邻里鲜仓',
       orderNo: 'TEST001',
       items: [
         { name: '测试商品', quantity: 1, price: 10.00, subtotal: 10.00 }
@@ -864,7 +864,7 @@ export const hardwareAPI = {
 {
   "name": "qihang-retail-electron",
   "version": "1.0.0",
-  "description": "启航零售ERP - 桌面收银端",
+  "description": "邻里鲜仓ERP - 桌面收银端",
   "main": "dist/main/index.js",
   "scripts": {
     "dev": "vite",
@@ -894,7 +894,7 @@ export const hardwareAPI = {
   },
   "build": {
     "appId": "com.qihang.retail",
-    "productName": "启航零售ERP",
+    "productName": "邻里鲜仓ERP",
     "directories": {
       "output": "dist"
     },
@@ -927,7 +927,7 @@ export const hardwareAPI = {
 
 ```yaml
 appId: com.qihang.retail
-productName: 启航零售ERP
+productName: 邻里鲜仓ERP
 directories:
   output: dist
 files:
@@ -950,8 +950,8 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: 启航零售ERP
-  uninstallDisplayName: 启航零售ERP
+  shortcutName: 邻里鲜仓ERP
+  uninstallDisplayName: 邻里鲜仓ERP
   uninstallIcon: build/icon.ico
 ```
 

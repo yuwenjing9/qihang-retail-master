@@ -1,4 +1,4 @@
-# 启航零售数字化系统 — 产品需求文档（PRD）
+# 邻里鲜仓数字化系统 — 产品需求文档（PRD）
 
 | 项 | 内容 |
 |---|---|
@@ -651,7 +651,7 @@ export function getOrderList(params: any) {
 ```yaml
 # electron-builder.yml
 appId: com.qihang.retail
-productName: 启航零售ERP
+productName: 邻里鲜仓ERP
 directories:
   output: dist
 files:

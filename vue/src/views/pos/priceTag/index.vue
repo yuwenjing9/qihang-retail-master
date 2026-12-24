@@ -73,7 +73,7 @@
             <el-input-number v-model="copies" :min="1" :max="50" />
           </el-form-item>
         </el-form>
-        <el-button type="primary" size="large" :loading="printing" :disabled="!goods || weightKg <= 0"
+        <el-button class="print-btn" type="primary" size="large" :loading="printing" :disabled="!goods || weightKg <= 0"
                    @click="handlePrint">
           打印价签
         </el-button>
@@ -83,7 +83,7 @@
     <div class="card" v-if="goods">
       <div class="card-header"><h3>价签预览</h3></div>
       <div class="label-preview">
-        <div class="label-shop">启航零售</div>
+        <div class="label-shop">邻里鲜仓</div>
         <div class="label-name">{{ goods.goodsName }}</div>
         <div class="label-price-row">
           <div class="label-total">¥{{ totalPrice.toFixed(2) }}</div>
@@ -284,4 +284,20 @@ useBarcodeScanner((code) => {
 .label-unit { font-size: 10px; text-align: right; line-height: 1.2; }
 .label-date { font-size: 9px; }
 .label-barcode { font-family: monospace; font-size: 9px; text-align: center; letter-spacing: 0.5px; }
+.print-btn {
+  background-color: #B4471D;
+  border-color: #B4471D;
+  &:hover, &:focus {
+    background-color: #C55A2A;
+    border-color: #C55A2A;
+  }
+  &:active {
+    background-color: #9C3C17;
+    border-color: #9C3C17;
+  }
+  &.is-disabled, &.is-disabled:hover, &.is-disabled:focus {
+    background-color: #E6B8A6;
+    border-color: #E6B8A6;
+  }
+}
 </style>

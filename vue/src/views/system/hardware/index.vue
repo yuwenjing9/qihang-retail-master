@@ -34,7 +34,7 @@
         </div>
       </div>
       <el-descriptions :column="4" border size="small">
-        <el-descriptions-item label="系统名称">{{ versions?.name || '启航零售ERP' }}</el-descriptions-item>
+        <el-descriptions-item label="系统名称">{{ versions?.name || '邻里鲜仓ERP' }}</el-descriptions-item>
         <el-descriptions-item label="版本">{{ versions?.app || '-' }}</el-descriptions-item>
         <el-descriptions-item label="Electron">{{ versions?.electron || '-' }}</el-descriptions-item>
         <el-descriptions-item label="平台">{{ versions?.platform || '-' }}</el-descriptions-item>

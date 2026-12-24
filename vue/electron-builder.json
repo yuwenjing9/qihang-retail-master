@@ -1,6 +1,6 @@
 {
   "appId": "com.qihang.retail",
-  "productName": "启航零售ERP",
+  "productName": "邻里鲜仓ERP",
   "icon": "build/icon",
   "directories": {
     "output": "release"
@@ -30,6 +30,6 @@
     "allowToChangeInstallationDirectory": true,
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true,
-    "shortcutName": "启航零售ERP"
+    "shortcutName": "邻里鲜仓ERP"
   }
 }

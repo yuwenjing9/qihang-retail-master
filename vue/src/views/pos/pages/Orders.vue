@@ -19,6 +19,7 @@
           start-placeholder="开始日期"
           end-placeholder="结束日期"
           value-format="YYYY-MM-DD"
+          style="width: 260px"
         />
         <el-button type="primary" @click="handleSearch">
           <el-icon><Search /></el-icon>
@@ -413,8 +414,8 @@ function getStatusType(status: number | string) {
       width: 240px;
     }
 
-    .el-date-picker {
-      width: 260px;
+    .el-date-editor {
+      width: 300px;
     }
   }
 }

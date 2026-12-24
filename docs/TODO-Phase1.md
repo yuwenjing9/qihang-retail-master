@@ -1,4 +1,4 @@
-# 启航零售POS - 第一期 TODO
+# 邻里鲜仓POS - 第一期 TODO
 
 > 目标：打通 Vue 前端主体流程，复用现有表，零新增表
 
@@ -148,5 +148,5 @@
 - `erp-api/.../config/GlobalExceptionHandler.java`
 
 ### 文档
-- `docs/PRD-启航零售数字化系统.md` - PRD v3.0
+- `docs/PRD-邻里鲜仓数字化系统.md` - PRD v3.0
 - `docs/TODO-Phase1.md` - 本文件
