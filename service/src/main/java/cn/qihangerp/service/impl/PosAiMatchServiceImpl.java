@@ -30,8 +30,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 收银台 AI 识别 / 非 AI 兜底匹配：在「已入库商品」（有库存记录或批次入库记录）中
- * 按扫码内容、名称、关键词标签或商品类别匹配候选，供收银员选择后称重核算。
+ * 收银台 AI 识别 / 非 AI 兜底匹配：在「已录入商品」中按扫码内容、名称、关键词标签或
+ * 商品类别匹配候选，已入库商品优先，供收银员选择后称重核算。
  * <p>
  * 无多模态模型时仍可用扫码内容/关键词做智能相似匹配；若后续接入视觉模型，
  * 图片识别出的商品名会自动加入匹配关键词，无需改动前端。
@@ -130,9 +130,8 @@ public class PosAiMatchServiceImpl implements PosAiMatchService {
             if (skuId == null) continue;
             Integer stock = stockMap.getOrDefault(skuId, 0);
             Set<String> batchBarcodes = batchBarcodeMap.getOrDefault(skuId, Set.of());
-            // 按类别选择时展示该分类下所有「已录入」商品（含未入库、库存为 0 的商品）；
-            // 扫码/关键词智能匹配仍只匹配已入库商品
-            if (categoryId == null && !stockMap.containsKey(skuId) && batchBarcodes.isEmpty()) continue;
+            // 展示所有「已录入」商品（含未入库、库存为 0 的商品），已入库商品在排序时优先；
+            // 若未入库，候选卡片会明确标注，避免录入后搜不到商品
 
             if (allowedCategories != null && !allowedCategories.contains(spec.getCategoryId())) continue;
 
@@ -155,7 +154,7 @@ public class PosAiMatchServiceImpl implements PosAiMatchService {
 
             if (keywords.isEmpty()) {
                 vo.setMatchScore(0);
-                vo.setMatchReason(categoryId != null ? "所选分类商品" : "已入库商品");
+                vo.setMatchReason(categoryId != null ? "所选分类商品" : (stock > 0 ? "已入库商品" : "已录入 · 未入库"));
             } else {
                 String goodsNum = spec.getGoodsId() == null ? null : goodsNumMap.get(String.valueOf(spec.getGoodsId()));
                 MatchResult match = score(spec, goodsNum, batchBarcodes, goodsTags, keywords, weightedCode);
@@ -181,11 +180,11 @@ public class PosAiMatchServiceImpl implements PosAiMatchService {
         } else if (candidates.isEmpty()) {
             result.setMessage(categoryId != null
                     ? "该分类下暂无已录入商品，请先到「商品录入」添加商品，或切换其他分类"
-                    : "未找到匹配的已入库商品，请确认商品是否已入库或换个分类/关键词");
+                    : "未找到匹配的已录入商品，请换个关键词或先到「商品录入」添加商品");
         } else {
             result.setMessage(categoryId != null
                     ? "该分类下已录入 " + candidates.size() + " 个商品，请选择后称重核价"
-                    : "找到 " + candidates.size() + " 个已入库商品，请选择后称重核价");
+                    : "找到 " + candidates.size() + " 个已录入商品（已入库优先），请选择后称重核价");
         }
         return result;
     }

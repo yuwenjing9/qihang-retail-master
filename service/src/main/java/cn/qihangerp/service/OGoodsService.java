@@ -57,6 +57,9 @@ public interface OGoodsService extends IService<OGoods> {
     List<GoodsSpecListVo> getVendorGoodsSpecByCode(String skuCode);
 
     OGoods selectGoodsById(Long id);
+
+    /** 按商品分类生成唯一商品编码 */
+    String generateGoodsNumber(Long categoryId, String name);
     /**
      * 新增商品管理
      *

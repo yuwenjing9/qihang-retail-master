@@ -30,6 +30,8 @@
             <result property="weight" column="weight" jdbcType="FLOAT"/>
             <result property="disable" column="disable" jdbcType="TINYINT"/>
             <result property="period" column="period" jdbcType="VARCHAR"/>
+            <result property="shelfDateType" column="shelf_date_type" jdbcType="TINYINT"/>
+            <result property="shelfDate" column="shelf_date" jdbcType="DATE"/>
             <result property="purPrice" column="pur_price" jdbcType="DECIMAL"/>
             <result property="wholePrice" column="whole_price" jdbcType="DECIMAL"/>
             <result property="retailPrice" column="retail_price" jdbcType="DECIMAL"/>
@@ -79,7 +81,7 @@
         status,is_weighted,length,height,
         width,width1,width2,
         width3,weight,disable,
-        period,pur_price,whole_price,
+        period,shelf_date_type,shelf_date,pur_price,whole_price,
         retail_price,unit_cost,supplier_id,
         brand_id,attr1,attr2,
         attr3,attr4,attr5,
@@ -104,7 +106,7 @@
     <select id="searchGoodsSpec" resultMap="GoodsSpecListVoResult">
         SELECT g.id as goods_id,g.`name`,g.is_weighted,g.category_id,g.link_url as keywords,
                spec.id as sku_id,spec.price_type,spec.outer_erp_goods_id,spec.outer_erp_sku_id,spec.`sku_name`,
-               spec.sku_code,spec.bar_code,spec.color_value,spec.color_image,spec.size_value,spec.style_value,
+               spec.sku_code,spec.bar_code,spec.color_value,COALESCE(NULLIF(spec.color_image, ''), g.image) as color_image,spec.size_value,spec.style_value,
                spec.retail_price,spec.pur_price,COALESCE(g.`name`, spec.goods_name) as goods_name
         FROM `o_goods_sku` as spec
         LEFT JOIN o_goods as g on g.id = spec.goods_id

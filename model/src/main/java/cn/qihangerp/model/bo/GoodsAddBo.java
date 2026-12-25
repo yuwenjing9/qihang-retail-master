@@ -83,6 +83,9 @@ public class GoodsAddBo
     /** 保质期 */
     private String period;
 
+    /** 固定过期时间（YYYY-MM-DD，非必填） */
+    private String expireTime;
+
     /** 预计采购价格 */
     private BigDecimal purPrice;
 

@@ -96,22 +96,22 @@
 
       <div class="ai-tip">
         <el-icon><InfoFilled /></el-icon>
-        <span>{{ message || weightHint || '从已入库商品中选择，再称重核算总价（无需 AI 也可操作）' }}</span>
+        <span>{{ message || weightHint || '从已录入商品中选择（已入库优先），再称重核算总价（无需 AI 也可操作）' }}</span>
       </div>
 
       <div v-if="loading" class="ai-loading">
         <el-icon class="is-loading" :size="28" color="#B4471D"><Loading /></el-icon>
-        <span>正在查询已入库商品...</span>
+        <span>正在查询已录入商品...</span>
       </div>
 
       <div v-else-if="candidates.length === 0" class="ai-empty">
         <el-icon :size="42" color="#c0c4cc"><Goods /></el-icon>
-        <span>{{ activeTab === 'category' ? '该分类下暂无已录入商品，可切换分类，或先到「商品录入」添加' : '没有找到匹配的已入库商品，可切换类别 / 关键词，或先做扫码入库' }}</span>
+        <span>{{ activeTab === 'category' ? '该分类下暂无已录入商品，可切换分类，或先到「商品录入」添加' : '没有找到匹配的已录入商品，可切换类别 / 关键词，或先到「商品录入」添加' }}</span>
       </div>
 
       <template v-else>
         <div class="ai-section-title">
-          {{ activeTab === 'category' ? '该分类已录入商品' : '已入库商品' }}（{{ candidates.length }} 个）<span class="ai-engine">匹配引擎：{{ engineText }}</span>
+          {{ activeTab === 'category' ? '该分类已录入商品' : '已录入商品' }}（{{ candidates.length }} 个）<span class="ai-engine">匹配引擎：{{ engineText }}</span>
         </div>
         <div class="candidate-list">
           <div
@@ -122,7 +122,7 @@
             @click="selected = item"
           >
             <div class="candidate-img">
-              <img v-if="item.colorImage" :src="item.colorImage" :alt="item.goodsName" />
+              <img v-if="candidateImage(item)" :src="candidateImage(item)" :alt="item.goodsName" />
               <el-icon v-else :size="24"><Goods /></el-icon>
             </div>
             <div class="candidate-main">
@@ -134,7 +134,7 @@
               <div class="candidate-meta">
                 <span v-if="item.barCode">条码：{{ item.barCode }}</span>
                 <span v-if="item.skuCode">编码：{{ item.skuCode }}</span>
-                <span>库存：{{ item.availableQuantity ?? 0 }}</span>
+                <span>库存：{{ item.availableQuantity ?? 0 }}<em v-if="(item.availableQuantity ?? 0) <= 0" class="not-stocked-tag">未入库</em></span>
               </div>
               <div v-if="item.keywords" class="candidate-tags">
                 <el-tag v-for="tag in tagList(item.keywords)" :key="tag" size="small" effect="plain" type="info">
@@ -294,6 +294,13 @@ const totalAmount = computed(() => {
 
 function tagList(raw: string): string[] {
   return String(raw || '').split(',').map(s => s.trim()).filter(Boolean)
+}
+
+function candidateImage(item: PosAiCandidate): string {
+  const raw = String(item.colorImage || '').split(',')[0].trim()
+  if (!raw) return ''
+  if (/^https?:\/\//i.test(raw) || raw.startsWith('data:')) return raw
+  return import.meta.env.VITE_APP_BASE_API + (raw.startsWith('/') ? raw : '/' + raw)
 }
 
 watch(() => props.modelValue, (open) => {
@@ -654,6 +661,15 @@ function confirm() {
   margin-top: 4px;
   font-size: 12px;
   color: #909399;
+
+  .not-stocked-tag {
+    margin-left: 4px;
+    padding: 0 4px;
+    font-style: normal;
+    border-radius: 3px;
+    background: #fef0f0;
+    color: #f56c6c;
+  }
 }
 
 .candidate-tags {

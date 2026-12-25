@@ -12,16 +12,14 @@
 
     <div class="main-grid">
       <div class="card">
-        <div class="card-header"><h3>1. 识别商品</h3></div>
-        <el-input
-          ref="barcodeInputRef"
-          v-model="barcode"
-          size="large"
-          clearable
-          placeholder="扫描商品条码或含重量 EAN-13 条码，回车解析"
-          @keyup.enter="handleManualScan"
-        >
-          <template #prefix><el-icon><Box /></el-icon></template>
+        <div class="card-header">
+          <h3>1. 识别商品</h3>
+        </div>
+        <el-input ref="barcodeInputRef" v-model="barcode" size="large" clearable placeholder="扫描商品条码或含重量 EAN-13 条码，回车解析"
+          @keyup.enter="handleManualScan">
+          <template #prefix><el-icon>
+              <Box />
+            </el-icon></template>
           <template #append>
             <el-button :loading="loading" @click="handleManualScan">解析</el-button>
           </template>
@@ -29,10 +27,14 @@
 
         <div class="ai-row">
           <el-button type="primary" @click="openPicker('category')">
-            <el-icon><Grid /></el-icon> 按商品类别选择
+            <el-icon>
+              <Grid />
+            </el-icon> 按商品类别选择
           </el-button>
           <el-button @click="openPicker('search')">
-            <el-icon><Search /></el-icon> 名称 / 关键词 / AI 识别
+            <el-icon>
+              <Search />
+            </el-icon> 名称 / 关键词 / AI 识别
           </el-button>
           <span class="hint">不用 AI 也能按大类 → 中类或关键词选出商品，再称重核价</span>
         </div>
@@ -43,14 +45,17 @@
             <el-tag size="small" :type="goods.isWeighted ? 'success' : 'info'">
               {{ goods.isWeighted ? '计重商品' : '计件商品' }}
             </el-tag>
-            <span>单价：<b>¥{{ Number(goods.retailPrice || 0).toFixed(2) }}</b> / {{ goods.isWeighted ? 'kg' : '件' }}</span>
+            <span>单价：<b>¥{{ Number(goods.retailPrice || 0).toFixed(2) }}</b> / {{ goods.isWeighted ? 'kg' : '件'
+              }}</span>
             <span v-if="goods.availableQuantity != null">库存：{{ goods.availableQuantity }}</span>
           </div>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-header"><h3>2. 称重与价签信息</h3></div>
+        <div class="card-header">
+          <h3>2. 称重与价签信息</h3>
+        </div>
         <el-form label-width="96px">
           <el-form-item label="重量(kg)">
             <div class="weight-row">
@@ -75,34 +80,33 @@
           </el-form-item>
         </el-form>
         <el-button class="print-btn" type="primary" size="large" :loading="printing" :disabled="!goods || weightKg <= 0"
-                   @click="handlePrint">
+          @click="handlePrint">
           打印价签
         </el-button>
       </div>
     </div>
 
     <div class="card" v-if="goods">
-      <div class="card-header"><h3>价签预览</h3></div>
+      <div class="card-header">
+        <h3>价签预览</h3>
+      </div>
       <div class="label-preview">
         <div class="label-shop">邻里鲜仓</div>
         <div class="label-name">{{ goods.goodsName }}</div>
         <div class="label-price-row">
           <div class="label-total">¥{{ totalPrice.toFixed(2) }}</div>
-          <div class="label-unit">{{ Number(goods.retailPrice || 0).toFixed(2) }} 元/kg<br>{{ weightKg.toFixed(3) }} kg</div>
+          <div class="label-unit">{{ Number(goods.retailPrice || 0).toFixed(2) }} 元/kg<br>{{ weightKg.toFixed(3) }} kg
+          </div>
         </div>
-        <div v-if="produceDate" class="label-date">生产日期：{{ produceDate }}<span v-if="shelfLifeDays">  保质期：{{ shelfLifeDays }}天</span></div>
+        <div v-if="produceDate" class="label-date">生产日期：{{ produceDate }}<span v-if="shelfLifeDays"> 保质期：{{
+        shelfLifeDays
+      }}天</span></div>
         <div class="label-barcode">{{ tagBarcode || '（无条码）' }}</div>
       </div>
     </div>
 
-    <PosAiRecognizeDialog
-      v-model="aiDialogVisible"
-      :initial-tab="aiDialogTab"
-      :initial-keyword="aiInitialKeyword"
-      :initial-weight="weightKg"
-      confirm-text="选用此商品"
-      @confirm="onGoodsSelected"
-    />
+    <PosAiRecognizeDialog v-model="aiDialogVisible" :initial-tab="aiDialogTab" :initial-keyword="aiInitialKeyword"
+      :initial-weight="weightKg" confirm-text="选用此商品" @confirm="onGoodsSelected" />
   </div>
 </template>
 
@@ -266,46 +270,178 @@ useBarcodeScanner((code) => {
 </script>
 
 <style lang="scss" scoped>
-.price-tag-page { max-width: 1180px; margin: 0 auto; }
+.price-tag-page {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
 .page-head {
-  display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;
-  h2 { margin: 0 0 4px; font-size: 20px; }
-  p { margin: 0; color: #909399; font-size: 13px; }
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+
+  h2 {
+    margin: 0 0 4px;
+    font-size: 20px;
+  }
+
+  p {
+    margin: 0;
+    color: #909399;
+    font-size: 13px;
+  }
 }
-.card { background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 16px; }
-.card-header { margin-bottom: 14px; h3 { margin: 0; font-size: 16px; } }
-.main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-.ai-row { display: flex; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
-.hint { color: #909399; font-size: 12px; }
-.ai-row + .el-alert { margin-top: 12px; }
-.goods-info { margin-top: 16px; padding: 12px; background: #f5f7fa; border-radius: 6px; }
-.goods-name { font-size: 16px; font-weight: 600; span { color: #909399; font-size: 13px; font-weight: 400; } }
-.goods-meta { display: flex; gap: 14px; align-items: center; margin-top: 8px; color: #606266; font-size: 13px; }
-.weight-row { display: flex; gap: 10px; }
-.total-price { font-size: 22px; font-weight: 700; color: #f56c6c; }
+
+.card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 20px 24px;
+  margin-bottom: 16px;
+}
+
+.card-header {
+  margin-bottom: 14px;
+
+  h3 {
+    margin: 0;
+    font-size: 16px;
+  }
+}
+
+.main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(380px, 0.85fr);
+  gap: 16px;
+}
+
+.ai-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+
+.hint {
+  color: #909399;
+  font-size: 12px;
+}
+
+.ai-row+.el-alert {
+  margin-top: 12px;
+}
+
+.goods-info {
+  margin-top: 16px;
+  padding: 12px;
+  background: #f5f7fa;
+  border-radius: 6px;
+}
+
+.goods-name {
+  font-size: 16px;
+  font-weight: 600;
+
+  span {
+    color: #909399;
+    font-size: 13px;
+    font-weight: 400;
+  }
+}
+
+.goods-meta {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-top: 8px;
+  color: #606266;
+  font-size: 13px;
+}
+
+.weight-row {
+  display: flex;
+  gap: 10px;
+}
+
+.total-price {
+  font-size: 22px;
+  font-weight: 700;
+  color: #f56c6c;
+}
+
 .label-preview {
-  width: 220px; height: 132px; border: 1px dashed #c0c4cc; border-radius: 6px; padding: 8px 10px;
-  display: flex; flex-direction: column; justify-content: space-between; background: #fff;
+  width: 220px;
+  height: 132px;
+  border: 1px dashed #c0c4cc;
+  border-radius: 6px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #fff;
 }
-.label-shop { font-size: 10px; font-weight: 600; text-align: center; }
-.label-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; }
-.label-price-row { display: flex; justify-content: space-between; align-items: baseline; }
-.label-total { font-size: 24px; font-weight: 800; }
-.label-unit { font-size: 10px; text-align: right; line-height: 1.2; }
-.label-date { font-size: 9px; }
-.label-barcode { font-family: monospace; font-size: 9px; text-align: center; letter-spacing: 0.5px; }
+
+.label-shop {
+  font-size: 10px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.label-name {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.label-price-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.label-total {
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.label-unit {
+  font-size: 10px;
+  text-align: right;
+  line-height: 1.2;
+}
+
+.label-date {
+  font-size: 9px;
+}
+
+.label-barcode {
+  font-family: monospace;
+  font-size: 9px;
+  text-align: center;
+  letter-spacing: 0.5px;
+}
+
 .print-btn {
   background-color: #B4471D;
   border-color: #B4471D;
-  &:hover, &:focus {
+
+  &:hover,
+  &:focus {
     background-color: #C55A2A;
     border-color: #C55A2A;
   }
+
   &:active {
     background-color: #9C3C17;
     border-color: #9C3C17;
   }
-  &.is-disabled, &.is-disabled:hover, &.is-disabled:focus {
+
+  &.is-disabled,
+  &.is-disabled:hover,
+  &.is-disabled:focus {
     background-color: #E6B8A6;
     border-color: #E6B8A6;
   }

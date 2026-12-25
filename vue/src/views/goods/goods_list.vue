@@ -76,11 +76,11 @@
       <right-toolbar v-model:showSearch="showSearch" @queryTable="getList"></right-toolbar>
     </el-row>
 
-    <el-table v-loading="loading" :data="goodsList" @selection-change="handleSelectionChange">
+    <el-table class="goods-table" v-loading="loading" :data="goodsList" @selection-change="handleSelectionChange">
       <el-table-column type="selection" width="55" align="center" />
       <el-table-column label="ID" align="center" prop="id" width="80" />
       <el-table-column label="商品编号" align="left" prop="goodsNum" width="150" />
-      <el-table-column label="图片" align="center" prop="image" width="50">
+      <el-table-column label="图片" align="center" prop="image" width="70" class-name="nowrap-cell" label-class-name="nowrap-cell">
         <template #default="scope">
           <image-preview :src="scope.row.image" :width="40" :height="40" />
         </template>
@@ -137,7 +137,7 @@
           {{ parseTime(scope.row.createTime) }}
         </template>
       </el-table-column>
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" width="300" class-name="small-padding goods-operation-cell" label-class-name="nowrap-cell">
         <template #default="scope">
           <el-button
             size="small"
@@ -232,76 +232,6 @@
       </el-table>
     </el-dialog>
 
-    <el-dialog :title="title" v-model="open" width="800px" append-to-body>
-      <el-form ref="formRef" :model="form" :rules="rules" label-width="120px" inline>
-        <el-form-item label="商品分类" prop="categoryId">
-          <treeselect :options="categoryTree" placeholder="请选择上级菜单" v-model="form.categoryId" style="width: 230px;" />
-        </el-form-item>
-        <el-form-item label="品牌" prop="brandId">
-          <el-select v-model="form.brandId" filterable placeholder="请选择品牌" style="width: 230px;">
-            <el-option v-for="item in brandList" :key="item.id" :label="item.name" :value="item.id">
-            </el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="供应商" prop="supplierId">
-          <el-select v-model="form.supplierId" filterable placeholder="请选择供应商" style="width: 230px;">
-            <el-option v-for="item in supplierList" :key="item.id" :label="item.name" :value="item.id">
-            </el-option>
-          </el-select>
-        </el-form-item>
-        <el-row>
-          <el-form-item label="图片" prop="image">
-            <image-upload v-model="form.image" :limit="1" />
-            <el-input v-model="form.image" placeholder="请输入商品图片Url" />
-          </el-form-item>
-        </el-row>
-        <el-row>
-          <el-form-item label="商品名称" prop="name">
-            <el-input v-model="form.name" placeholder="请输入商品名称" style="width: 590px;" />
-          </el-form-item>
-        </el-row>
-        <el-form-item label="商品编号" prop="goodsNum">
-          <el-input v-model="form.goodsNum" placeholder="请输入商品编号" style="width: 230px;" />
-        </el-form-item>
-        <el-form-item label="外部编码" prop="outerErpGoodsId">
-          <el-input v-model="form.outerErpGoodsId" placeholder="请输入外部编码" style="width: 230px;" />
-        </el-form-item>
-        <el-form-item label="单位" prop="unitName">
-          <el-input v-model="form.unitName" placeholder="请输入单位" style="width: 230px;" />
-        </el-form-item>
-        <el-row>
-          <el-form-item label="揽八方商品ID" prop="sellerId">
-            <el-input v-model="form.sellerId" placeholder="揽八方商品ID" style="width: 230px;" />
-          </el-form-item>
-          <el-form-item label="揽八方品牌ID" prop="sellerBrandId">
-            <el-input v-model="form.sellerBrandId" placeholder="揽八方商品品牌ID" style="width: 230px;" />
-          </el-form-item>
-        </el-row>
-        <el-row>
-          <el-form-item label="采购价" prop="purPrice">
-            <el-input v-model="form.purPrice" placeholder="请输入预计采购价" @input="limitDecimalLengthInput" style="width: 230px;" />
-          </el-form-item>
-          <el-form-item label="零售价" prop="retailPrice">
-            <el-input v-model="form.retailPrice" placeholder="请输入建议零售价" @input="limitDecimalLengthRetailInput" style="width: 230px;" />
-          </el-form-item>
-        </el-row>
-        <el-form-item label="商品描述" prop="remark">
-          <el-input v-model="form.remark" type="textarea" placeholder="请输入商品描述" style="width: 430px;" />
-        </el-form-item>
-        <el-form-item label="状态" prop="status">
-          <el-select v-model="form.status" placeholder="状态">
-            <el-option label="销售中" :value="1"></el-option>
-            <el-option label="已下架" :value="2"></el-option>
-          </el-select>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button type="primary" @click="submitForm">确 定</el-button>
-          <el-button @click="cancel">取 消</el-button>
-        </div>
-      </template>
-    </el-dialog>
   </div>
 </template>
 
@@ -310,7 +240,7 @@ import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Search, Refresh, Plus, Edit, Delete, InfoFilled, ArrowDown, ArrowUp, UploadFilled } from '@element-plus/icons-vue'
-import { listGoods, getGoods, delGoods, updateGoods, updateGoodsStatus } from '@/api/goods/goods'
+import { listGoods, delGoods, updateGoodsStatus } from '@/api/goods/goods'
 import { listCategory } from '@/api/goods/category'
 import { listBrand } from '@/api/goods/brand'
 import { listSupplier } from '@/api/goods/supplier'
@@ -318,7 +248,6 @@ import { getToken } from '@/utils/auth'
 import { parseTime } from '@/utils/zhijian'
 import Treeselect from '@/components/Treeselect/index.vue'
 import ImagePreview from '@/components/ImagePreview/index.vue'
-import ImageUpload from '@/components/ImageUpload/index.vue'
 import RightToolbar from '@/components/RightToolbar/index.vue'
 import Pagination from '@/components/Pagination/index.vue'
 import type { FormInstance } from 'element-plus'
@@ -332,7 +261,6 @@ const total = ref(0)
 const goodsList = ref<any[]>([])
 const brandList = ref<any[]>([])
 const title = ref('')
-const open = ref(false)
 const skuOpen = ref(false)
 const importOpen = ref(false)
 const categoryList = ref<any[]>([])
@@ -343,7 +271,6 @@ const skuList = ref<any[]>([])
 const router = useRouter()
 
 const queryFormRef = ref<FormInstance>()
-const formRef = ref<FormInstance>()
 
 const headers = { Authorization: 'Bearer ' + getToken() }
 
@@ -363,59 +290,6 @@ const queryParams = reactive({
   outerErpGoodsId: null,
   goodsNum: null
 })
-
-const form = reactive<Record<string, any>>({
-  sellerBrandId: null
-})
-
-const rules = {
-  categoryId: [{ required: true, message: '不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '不能为空', trigger: 'change' }],
-  goodsNum: [{ required: true, message: '不能为空', trigger: 'blur' }]
-}
-
-function limitDecimalLength(value: any, decimalPlaces = 2) {
-  if (value === null || value === undefined || value === '') {
-    return ''
-  }
-  let strValue = String(value)
-  if (strValue === '') {
-    return ''
-  }
-  if (strValue === '.') {
-    return '0.'
-  }
-  const parts = strValue.split('.')
-  if (parts.length > 2) {
-    strValue = parts[0] + '.' + parts.slice(1).join('')
-  }
-  if (parts.length === 2 && parts[1].length > decimalPlaces) {
-    strValue = parseFloat(strValue).toFixed(decimalPlaces)
-  }
-  return strValue
-}
-
-function numberToString(value: any, decimalPlaces = 2) {
-  if (value === null || value === undefined) {
-    return ''
-  }
-  return parseFloat(value).toFixed(decimalPlaces)
-}
-
-function stringToNumber(value: any) {
-  if (value === null || value === undefined || value === '') {
-    return 0
-  }
-  return parseFloat(value) || 0
-}
-
-function limitDecimalLengthInput() {
-  form.purPrice = limitDecimalLength(form.purPrice)
-}
-
-function limitDecimalLengthRetailInput() {
-  form.retailPrice = limitDecimalLength(form.retailPrice)
-}
 
 function amountFormatter(row: any, column: any, cellValue: any, index: any) {
   return '￥' + parseFloat(cellValue).toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,')
@@ -456,50 +330,8 @@ function handleAddSku(row: any) {
 }
 
 function cancel() {
-  open.value = false
   skuOpen.value = false
   skuList.value = []
-  reset()
-}
-
-function reset() {
-  form.id = null
-  form.name = null
-  form.image = null
-  form.number = null
-  form.unitName = null
-  form.categoryId = null
-  form.barCode = null
-  form.remark = null
-  form.status = null
-  form.sellerId = null
-  form.sellerBrandId = null
-  form.width = null
-  form.width1 = null
-  form.width2 = null
-  form.width3 = null
-  form.weight = null
-  form.disable = null
-  form.period = null
-  form.purPrice = null
-  form.wholePrice = null
-  form.retailPrice = null
-  form.unitCost = null
-  form.supplierId = null
-  form.brandId = null
-  form.attr1 = null
-  form.attr2 = null
-  form.attr3 = null
-  form.attr4 = null
-  form.attr5 = null
-  form.linkUrl = null
-  form.lowQty = null
-  form.highQty = null
-  form.createBy = null
-  form.createTime = null
-  form.updateBy = null
-  form.updateTime = null
-  formRef.value?.resetFields()
 }
 
 function handleQuery() {
@@ -524,22 +356,8 @@ function handleViewSkuList(row: any) {
 }
 
 function handleUpdate(row: any) {
-  reset()
   const id = row.id || ids.value[0]
-  getGoods(id).then((response: any) => {
-    Object.assign(form, response.data || {})
-    form.disable = response.data.disable + ''
-    form.purPrice = numberToString(form.purPrice)
-    form.retailPrice = numberToString(form.retailPrice)
-    if (form.supplierId === 0) {
-      form.supplierId = null
-    }
-    if (form.brandId === 0) {
-      form.brandId = null
-    }
-    open.value = true
-    title.value = '修改商品基本信息'
-  })
+  router.push({ path: '/goods/create2', query: { id } })
 }
 
 function handleUpdateStatus(row: any) {
@@ -578,22 +396,6 @@ function handleDelete(row: any) {
   }).catch(() => {})
 }
 
-function submitForm() {
-  formRef.value?.validate((valid: boolean) => {
-    if (valid) {
-      form.purPrice = stringToNumber(form.purPrice)
-      form.retailPrice = stringToNumber(form.retailPrice)
-      if (form.id != null) {
-        updateGoods({ ...form }).then(() => {
-          ElMessage.success('修改成功')
-          open.value = false
-          getList()
-        })
-      }
-    }
-  })
-}
-
 function handleImport() {
   importOpen.value = true
 }
@@ -612,3 +414,23 @@ onMounted(() => {
   })
 })
 </script>
+
+<style lang="scss" scoped>
+.goods-table {
+  :deep(.nowrap-cell .cell) {
+    white-space: nowrap;
+  }
+  :deep(.goods-operation-cell .cell) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    gap: 2px;
+    .el-button {
+      white-space: nowrap;
+      margin-left: 0;
+    }
+  }
+}
+</style>

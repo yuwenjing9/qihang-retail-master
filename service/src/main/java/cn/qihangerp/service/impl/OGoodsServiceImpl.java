@@ -5,6 +5,7 @@ import cn.qihangerp.model.bo.GoodsSkuNewAddBo;
 import cn.qihangerp.model.query.GoodsQuery;
 import cn.qihangerp.model.query.GoodsSkuQuery;
 import cn.qihangerp.model.vo.GoodsSpecListVo;
+import cn.qihangerp.mapper.OGoodsCategoryMapper;
 import cn.qihangerp.mapper.OGoodsInventoryMapper;
 import cn.qihangerp.mapper.OGoodsMapper;
 import cn.qihangerp.mapper.OGoodsSkuAttrMapper;
@@ -16,6 +17,7 @@ import cn.qihangerp.common.PageQuery;
 import cn.qihangerp.common.PageResult;
 import cn.qihangerp.common.ResultVo;
 import cn.qihangerp.model.entity.OGoods;
+import cn.qihangerp.model.entity.OGoodsCategory;
 import cn.qihangerp.model.entity.OGoodsInventory;
 import cn.qihangerp.model.entity.OGoodsSku;
 import cn.qihangerp.model.entity.OGoodsSkuAttr;
@@ -50,6 +52,7 @@ public class OGoodsServiceImpl extends ServiceImpl<OGoodsMapper, OGoods>
     private final OGoodsSkuMapper skuMapper;
     private final OGoodsSkuAttrMapper skuAttrMapper;
     private final OGoodsInventoryMapper inventoryMapper;
+    private final OGoodsCategoryMapper categoryMapper;
 
     @Override
     public PageResult<OGoodsSku> querySkuPageList(GoodsSkuQuery bo, PageQuery pageQuery) {
@@ -211,6 +214,78 @@ public class OGoodsServiceImpl extends ServiceImpl<OGoodsMapper, OGoods>
         return goodsMapper.selectById(id);
     }
 
+    @Override
+    public String generateGoodsNumber(Long categoryId, String name) {
+        String prefix = "SP";
+        if (categoryId != null) {
+            OGoodsCategory category = categoryMapper.selectById(categoryId);
+            if (category != null && StringUtils.hasText(category.getNumber())) {
+                String digits = category.getNumber().replaceAll("\\D", "");
+                if (digits.length() >= 2) prefix = digits;
+            }
+        }
+        List<OGoods> exists = goodsMapper.selectList(
+                new LambdaQueryWrapper<OGoods>().likeRight(OGoods::getGoodsNum, prefix));
+        int maxSeq = 0;
+        for (OGoods g : exists) {
+            String num = g.getGoodsNum();
+            if (num == null || !num.startsWith(prefix)) continue;
+            String tail = num.substring(prefix.length());
+            if (tail.matches("\\d{4,}")) {
+                try {
+                    maxSeq = Math.max(maxSeq, Integer.parseInt(tail));
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        }
+        for (int i = 1; i <= 100; i++) {
+            String candidate = prefix + String.format("%05d", maxSeq + i);
+            Long count = goodsMapper.selectCount(
+                    new LambdaQueryWrapper<OGoods>().eq(OGoods::getGoodsNum, candidate));
+            if (count == null || count == 0) return candidate;
+        }
+        return prefix + System.currentTimeMillis();
+    }
+
+    /** 商品录入/编辑时按规格「数量」同步 o_goods_inventory 库存 */
+    private void syncSkuInventory(OGoods goods, OGoodsSku spec, Integer quantity, String userName) {
+        if (quantity == null || quantity < 0 || spec.getId() == null || goods.getId() == null) return;
+        long skuId = Long.parseLong(spec.getId());
+        OGoodsInventory inv = inventoryMapper.selectOne(
+                new LambdaQueryWrapper<OGoodsInventory>()
+                        .eq(OGoodsInventory::getSkuId, skuId)
+                        .eq(OGoodsInventory::getIsDelete, 0)
+                        .last("LIMIT 1"));
+        if (inv == null) {
+            if (quantity == 0) return;
+            inv = new OGoodsInventory();
+            inv.setMerchantId(goods.getMerchantId() == null ? 0L : goods.getMerchantId());
+            inv.setGoodsId(Long.parseLong(goods.getId()));
+            inv.setSkuId(skuId);
+            inv.setGoodsNum(goods.getGoodsNum());
+            inv.setSkuCode(spec.getSkuCode());
+            inv.setGoodsName(goods.getName());
+            inv.setGoodsImg(spec.getColorImage());
+            inv.setSkuName(spec.getSkuName());
+            inv.setQuantity(quantity);
+            inv.setLockedQuantity(0);
+            inv.setAvailableQuantity(quantity);
+            inv.setWarehouseId(0L);
+            inv.setStockStatus(1);
+            inv.setIsDelete(0);
+            inv.setCreateBy(userName);
+            inv.setCreateTime(LocalDateTime.now());
+            inventoryMapper.insert(inv);
+        } else {
+            int locked = inv.getLockedQuantity() == null ? 0 : inv.getLockedQuantity();
+            inv.setQuantity(quantity);
+            inv.setAvailableQuantity(Math.max(0, quantity - locked));
+            inv.setUpdateBy(userName);
+            inv.setUpdateTime(LocalDateTime.now());
+            inventoryMapper.updateById(inv);
+        }
+    }
+
     @Transactional(rollbackFor = Exception.class)
     @Override
     public ResultVo<Long> insertGoods(String userName , GoodsAddBo bo)
@@ -273,6 +348,15 @@ public class OGoodsServiceImpl extends ServiceImpl<OGoodsMapper, OGoods>
         goods.setWeight(0.0);
         goods.setDisable(0);
         goods.setPeriod(bo.getPeriod());
+        goods.setShelfDateType(0);
+        if (StringUtils.hasText(bo.getExpireTime())) {
+            try {
+                goods.setShelfDate(java.time.LocalDate.parse(bo.getExpireTime().trim()));
+                goods.setShelfDateType(2);
+            } catch (Exception e) {
+                return ResultVo.error(500, "过期时间格式不正确，应为 YYYY-MM-DD");
+            }
+        }
         goods.setPurPrice(bo.getPurPrice()==null? BigDecimal.ZERO:bo.getPurPrice());
         goods.setWholePrice(bo.getWholePrice()==null?BigDecimal.ZERO:bo.getWholePrice());
         goods.setRetailPrice(bo.getRetailPrice()==null?BigDecimal.ZERO:bo.getRetailPrice());
@@ -387,6 +471,7 @@ public class OGoodsServiceImpl extends ServiceImpl<OGoodsMapper, OGoods>
             spec.setWidth(skuBo.getWidth()==null?0.0:skuBo.getWidth().doubleValue());
 
             skuMapper.insert(spec);
+            syncSkuInventory(goods, spec, skuBo.getQuantity(), userName);
 //            if(goods.getMerchantId()==0) {
 //                // 添加商品库存表（主系统库存）
 //                cn.qihangerp.model.entity.OGoodsInventory inventory = new cn.qihangerp.model.entity.OGoodsInventory();
@@ -505,6 +590,7 @@ public class OGoodsServiceImpl extends ServiceImpl<OGoodsMapper, OGoods>
             spec.setWeight2(skuBo.getWeight2()==null?0.0:skuBo.getWeight2());
             spec.setWeight3(skuBo.getWeight3()==null?0.0:skuBo.getWeight3());
             skuMapper.insert(spec);
+            syncSkuInventory(goods, spec, skuBo.getQuantity(), userName);
 //            if(goods.getMerchantId()==0) {
 //                // 添加商品库存表（主系统库存）
 //                cn.qihangerp.model.entity.OGoodsInventory inventory = new cn.qihangerp.model.entity.OGoodsInventory();
@@ -598,6 +684,13 @@ public class OGoodsServiceImpl extends ServiceImpl<OGoodsMapper, OGoods>
 //        goods.setMerchantId(null);
         goods.setShipType(null);
         goodsMapper.updateById(goods);
+        if (goods.getSkuList() != null) {
+            for (OGoodsSku sku : goods.getSkuList()) {
+                if (sku == null || sku.getId() == null || sku.getQuantity() == null) continue;
+                OGoodsSku existing = skuMapper.selectById(sku.getId());
+                if (existing != null) syncSkuInventory(goods, existing, sku.getQuantity(), null);
+            }
+        }
         return ResultVo.success();
     }
 

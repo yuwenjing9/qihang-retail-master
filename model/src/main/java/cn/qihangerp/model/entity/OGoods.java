@@ -132,6 +132,16 @@ public class OGoods implements Serializable {
     private String period;
 
     /**
+     * 保质期录入方式：0无需/1生产日期+天数/2固定到期日
+     */
+    private Integer shelfDateType;
+
+    /**
+     * 生产日期或到期日
+     */
+    private java.time.LocalDate shelfDate;
+
+    /**
      * 预计采购价格
      */
     private BigDecimal purPrice;

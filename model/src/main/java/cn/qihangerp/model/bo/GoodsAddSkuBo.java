@@ -22,6 +22,9 @@ public class GoodsAddSkuBo {
     private String outerErpSkuId;
     private String unit;
 
+    /** 初始库存数量（商品录入时写入 o_goods_inventory） */
+    private Integer quantity;
+
     private String volume;//	体积
     private Integer length;//	长度（mm)
     private Integer width;//	长度（mm)

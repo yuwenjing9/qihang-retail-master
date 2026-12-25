@@ -75,6 +75,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/*/order/get_detail").permitAll()
                         .requestMatchers(HttpMethod.GET, "/refund/get_detail").permitAll()
                         .requestMatchers(HttpMethod.GET, "/images/preview/**").permitAll()
+                        // 本地上传的商品图片供 <img> 直接展示（浏览器图片请求不带 Token）
+                        .requestMatchers(HttpMethod.GET, "/profile/upload/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/system/config/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/captchaImage").permitAll()
                         .requestMatchers(HttpMethod.GET, "/sys-api/captchaImage").permitAll()

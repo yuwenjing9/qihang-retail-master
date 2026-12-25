@@ -58,6 +58,7 @@ public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
                 || url.contains("/system/config")
                 || url.contains("/oauth_callback")
                 || url.contains("/sse/notify_msg")
+                || url.contains("/profile/upload/")
         ) {
             // 登录页面，放行 || request.getRequestURI().equals("/order/get_detail")
             chain.doFilter(request, response);

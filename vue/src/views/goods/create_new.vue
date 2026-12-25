@@ -2,47 +2,37 @@
   <div class="app-container">
     <el-form ref="formRef" :model="form" :rules="rules" label-width="108px" inline>
       <el-row>
-        <el-form-item label="商品分类" prop="categoryId">
+        <el-form-item label="商品分类">
           <div class="category-cascade">
-            <el-select v-model="selectedParentId" filterable clearable placeholder="选择大类（如 08 水果）" style="width:210px" @change="onParentCategoryChange">
+            <el-select v-model="selectedParentId" filterable clearable placeholder="选择大类（必填，如 08 水果）" style="width:210px" @change="onParentCategoryChange">
               <el-option v-for="cat in topCategories" :key="cat.id" :label="`${cat.number} ${cat.name}`" :value="cat.id" />
             </el-select>
-            <el-select v-model="form.categoryId" filterable clearable placeholder="选择中类（如 0801 仁果与核果）" style="width:240px" :disabled="!selectedParentId" @change="categoryChange">
+            <el-select v-model="selectedMidId" filterable clearable placeholder="选择中类（可选，不选则归入大类）" style="width:240px" :disabled="!selectedParentId" @change="categoryChange">
               <el-option v-for="cat in midCategories" :key="cat.id" :label="`${cat.number} ${cat.name}`" :value="cat.id" />
             </el-select>
           </div>
         </el-form-item>
-<!--        <el-form-item label="商户" prop="merchantId">-->
-<!--          <el-select v-model="form.merchantId" placeholder="请选择商户">-->
-<!--          <el-option-->
-<!--            v-for="item in merchantList"-->
-<!--            :key="item.id"-->
-<!--            :label="item.name"-->
-<!--            :value="item.id">-->
-<!--          </el-option>-->
-<!--          </el-select>-->
-<!--        </el-form-item>-->
-      <el-form-item label="品牌" prop="brandId">
-        <el-select v-model="form.brandId" filterable  placeholder="请选择品牌">
-          <el-option label="无" value="0"></el-option>
-          <el-option v-for="item in brandList" :key="item.id" :label="item.name" :value="item.id">
-          </el-option>
-        </el-select>
-      </el-form-item>
+        <el-form-item label="品牌" prop="brandId">
+          <el-select v-model="form.brandId" filterable placeholder="请选择品牌">
+            <el-option label="无" value="0"></el-option>
+            <el-option v-for="item in brandList" :key="item.id" :label="item.name" :value="item.id">
+            </el-option>
+          </el-select>
+        </el-form-item>
         <el-form-item label="供应商" prop="supplierId">
           <el-select v-model="form.supplierId" filterable placeholder="请选择供应商">
             <el-option v-for="item in supplierList" :key="item.id" :label="item.name" :value="item.id">
-          </el-option>
-        </el-select>
+            </el-option>
+          </el-select>
         </el-form-item>
       </el-row>
+
       <el-row>
         <el-form-item label="商品图片" prop="image">
-           <image-upload v-model="form.image" :limit="1"/>
-           <el-input v-model="form.image" placeholder="请输入商品图片" style="width:680px"/>
+          <image-upload v-model="form.image" :limit="1"/>
         </el-form-item>
-
       </el-row>
+
       <el-row>
         <el-form-item label="计价方式" prop="priceType">
           <el-select v-model="form.priceType" placeholder="请选择计价方式">
@@ -58,11 +48,13 @@
           </el-select>
         </el-form-item>
       </el-row>
-    <el-row>
-      <el-form-item label="商品名称" prop="name">
-        <el-input v-model="form.name" placeholder="请输入商品名称" style="width:680px"/>
-      </el-form-item>
-    </el-row>
+
+      <el-row>
+        <el-form-item label="商品名称" prop="name">
+          <el-input v-model="form.name" placeholder="请输入商品名称" style="width:680px"/>
+        </el-form-item>
+      </el-row>
+
       <el-row>
         <el-form-item label="关键词标签" prop="keywords">
           <div class="keyword-tags">
@@ -87,188 +79,109 @@
           </div>
         </el-form-item>
       </el-row>
+
       <el-row>
-        <el-form-item label="商品编号" prop="number" >
+        <el-form-item label="商品编号" prop="number">
           <el-input v-model="form.number" placeholder="请输入商品编号" style="width:220px"/>
           <el-button size="small" @click="generateGoodsNum">生成商品编码</el-button>
         </el-form-item>
-    </el-row>
+      </el-row>
+
       <el-row>
         <el-form-item label="有效期(天)" prop="period">
           <el-input v-model.number="form.period" placeholder="请输入有效期(天)" style="width:220px"/>
         </el-form-item>
-      </el-row>
-      <el-row>
-      <el-form-item label="商品描述" prop="remark">
-        <el-input v-model="form.remark" type="textarea" placeholder="商品描述" style="width:680px"/>
-      </el-form-item>
-
-      </el-row>
-        <el-form-item label="商品规格">
-          <el-row :gutter="10" class="mb8" >
-            <el-col :span="1.5" style="width: 68px">规格1：</el-col>
-            <el-col :span="20">
-              <el-select
-                v-model="form.colorValues"
-                multiple
-                filterable
-                allow-create
-                default-first-option
-                @change="onSpecChange"
-                placeholder="自定义规格（可以上传图片）">
-                <el-option
-                  v-for="item in colorList"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value">
-                </el-option>
-              </el-select>
-            </el-col>
-          </el-row>
-          <el-row :gutter="10" class="mb8" >
-
-            <el-col :span="24" style="margin-left: 60px;">
-              <ul style=" display: flex;list-style: none;padding: 0;">
-                <li v-for="color in form.colorValues" :key="color" style="margin-left: 20px;">
-                  <el-upload
-                    class="avatar-uploader"
-                    :action="uploadImgUrl"
-                    :show-file-list="false"
-                    :headers="headers"
-                    :on-success="(response: any, file: any, fileList: any) =>
-                handleUploadSuccess(
-                  response,
-                  file,
-                  fileList,
-                  color
-                )
-            "
-                    :before-upload="handleBeforeUpload">
-                    <img v-if="form.colorImages[color]" :src="form.colorImages[color]" class="avatar">
-                    <el-icon v-else class="avatar-uploader-icon"><Plus /></el-icon>
-                  </el-upload>
-                  <span>{{form.colorNames[color]}}</span>
-                </li>
-              </ul>
-
-            </el-col>
-          </el-row>
-          <el-row :gutter="10" class="mb8"  v-if="form.colorValues&&form.colorValues.length>0">
-            <el-col :span="1.5" style="width: 68px">规格2：</el-col>
-            <el-col :span="20">
-              <el-select
-                v-model="form.sizeValues"
-                multiple
-                filterable
-                allow-create
-                default-first-option
-                @change="onSpecChange"
-                placeholder="自定义规格2（如：重量等）">
-                                <el-option
-                                  v-for="item in sizeList"
-                                  :key="item.value"
-                                  :label="item.label"
-                                  :value="item.value">
-                                </el-option>
-              </el-select>
-            </el-col>
-          </el-row>
-          <el-row :gutter="10" class="mb8"  v-if="form.colorValues&&form.colorValues.length>0&&form.sizeValues&&form.sizeValues.length>0">
-            <el-col :span="1.5" style="width: 68px">规格3：</el-col>
-            <el-col :span="20">
-
-              <el-select
-                v-model="form.styleValues"
-                multiple
-                filterable
-                allow-create
-                default-first-option
-                @change="onSpecChange"
-                placeholder="自定义规格3（如套餐等）">
-                <el-option
-                  v-for="item in styleList"
-                  :key="item.value"
-                  :label="item.label"
-                  :value="item.value">
-                </el-option>
-              </el-select>
-            </el-col>
-
-          </el-row>
-
+        <el-form-item label="过期时间">
+          <el-date-picker
+            v-model="form.expireTime"
+            type="date"
+            value-format="YYYY-MM-DD"
+            placeholder="选填，固定到期日"
+            style="width:220px"
+          />
         </el-form-item>
+      </el-row>
 
-        <el-table style="margin-left: 108px;" :data="form.specList" :row-class-name="rowSShopOrderItemIndex" ref="sShopOrderItemRef">
-          <el-table-column label="序号" align="center" prop="index" width="50"/>
-          <el-table-column label="规格" prop="color" width="120">
-            <template #default="scope">
-              <el-input v-model="scope.row.colorValue" disabled placeholder="颜色" />
-            </template>
-          </el-table-column>
-          <el-table-column label="规格2" prop="size" width="120">
-            <template #default="scope">
-              <el-input v-model="scope.row.sizeValue" disabled placeholder="尺码" />
-            </template>
-          </el-table-column>
-          <el-table-column label="规格3" prop="style" width="120">
-            <template #default="scope">
-              <el-input v-model="scope.row.styleValue" disabled placeholder="款式" />
-            </template>
-          </el-table-column>
-          <el-table-column label="规格编码" prop="specNum" width="220">
+      <el-row>
+        <el-form-item label="商品描述" prop="remark">
+          <el-input v-model="form.remark" type="textarea" placeholder="商品描述" style="width:680px"/>
+        </el-form-item>
+      </el-row>
+
+      <div class="spec-section">
+        <div class="spec-section-header">
+          <span class="spec-section-title">规格编码 / 条形码 / 价格</span>
+          <el-button size="small" @click="addSpecRow">+ 添加一行规格</el-button>
+        </div>
+        <el-table :data="form.specList" class="spec-table">
+          <el-table-column label="规格编码" prop="specNum">
             <template #default="scope">
               <el-input v-model="scope.row.specNum" placeholder="规格编码" />
             </template>
           </el-table-column>
-          <el-table-column label="条形码" prop="barCode" width="220">
+          <el-table-column label="条形码" prop="barCode">
             <template #default="scope">
               <el-input v-model="scope.row.barCode" placeholder="条形码" />
             </template>
           </el-table-column>
-
-          <el-table-column label="外部SkuId" prop="outerErpSkuId" width="220">
+          <el-table-column label="外部SkuId" prop="outerErpSkuId">
             <template #default="scope">
               <el-input v-model="scope.row.outerErpSkuId" placeholder="外部SkuId" />
             </template>
           </el-table-column>
-          <el-table-column label="单位" prop="unit" width="100">
+          <el-table-column label="单位" prop="unit">
             <template #default="scope">
               <el-input v-model="scope.row.unit" placeholder="单位" />
             </template>
           </el-table-column>
-          <el-table-column label="采购价" prop="purPrice" width="120">
+          <el-table-column label="数量" prop="quantity">
+            <template #default="scope">
+              <el-input-number
+                v-model="scope.row.quantity"
+                :min="0"
+                :max="999999"
+                :step="1"
+                :controls="false"
+                size="small"
+                style="width: 100%"
+              />
+            </template>
+          </el-table-column>
+          <el-table-column label="采购价" prop="purPrice">
             <template #default="scope">
               <el-input v-model="scope.row.purPrice" placeholder="采购价" @input="handlePurPriceInput(scope.row)" />
             </template>
           </el-table-column>
-          <el-table-column :label="form.priceType == '1' ? '零售价(元/kg)' : '零售价'" prop="retailPrice" width="140">
+          <el-table-column :label="form.priceType == '1' ? '零售价(元/kg)' : '零售价'" prop="retailPrice">
             <template #default="scope">
               <el-input v-model="scope.row.retailPrice" :placeholder="form.priceType == '1' ? '元/kg' : '零售价'" @input="handleRetailPriceInput(scope.row)" />
             </template>
           </el-table-column>
+          <el-table-column label="操作" align="center">
+            <template #default="scope">
+              <el-button v-if="scope.$index > 0" link type="danger" @click="removeSpecRow(scope.$index)">删除</el-button>
+            </template>
+          </el-table-column>
         </el-table>
-      </el-form>
-      <div class="dialog-footer" style="margin-left: 108px;margin-top:20px;margin-bottom: 50px;">
-        <el-button type="primary" @click="submitForm">添加商品</el-button>
       </div>
+    </el-form>
+
+    <div class="dialog-footer">
+      <el-button type="primary" size="large" class="submit-btn" @click="submitForm">{{ isEdit ? '保存修改' : '添加商品' }}</el-button>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, onMounted, nextTick } from 'vue'
+import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import type { FormInstance } from 'element-plus'
-import { Plus } from '@element-plus/icons-vue'
 import ImageUpload from '@/components/ImageUpload/index.vue'
 import { listCategory } from '@/api/goods/category'
 import { listBrand } from '@/api/goods/brand'
-import { listCategoryAttributeValue } from '@/api/goods/categoryAttributeValue'
-import { addGoods, generateGoodsNumber } from '@/api/goods/goods'
-import { getToken } from '@/utils/auth'
+import { addGoods, getGoods, listGoods, updateGoods, searchSku, updateGoodsSku, generateGoodsNumber } from '@/api/goods/goods'
 import { listSupplier } from '@/api/goods/supplier'
-import { listCategoryAttribute } from '@/api/goods/categoryAttribute'
-import { getDicts } from '@/api/system/dict/data'
 import { useTagsViewStore } from '@/store/modules/tagsView'
 import { limitDecimalLength, stringToNumber } from '@/utils/numberInput'
 
@@ -276,19 +189,14 @@ const router = useRouter()
 const route = useRoute()
 const tagsViewStore = useTagsViewStore()
 
-const formRef = ref<FormInstance>()
-const sShopOrderItemRef = ref()
+const editingId = computed(() => route.query.id ? String(route.query.id) : '')
+const isEdit = computed(() => !!editingId.value)
 
-const uploadImgUrl = import.meta.env.VITE_APP_BASE_API + '/sys-api/images/upload'
-const headers = {
-  Authorization: 'Bearer ' + getToken()
-}
-const fileType = ['png', 'jpg', 'jpeg']
-const uploadList = ref<any[]>([])
-const fileList = ref<any[]>([])
+const formRef = ref<FormInstance>()
 
 const categoryRows = ref<any[]>([])
 const selectedParentId = ref<any>(undefined)
+const selectedMidId = ref<any>(undefined)
 const keywordInput = ref('')
 const topCategories = computed(() =>
   categoryRows.value.filter(c => Number(c.parentId) === 0).sort((a, b) => String(a.number).localeCompare(String(b.number)))
@@ -297,7 +205,33 @@ const midCategories = computed(() =>
   categoryRows.value.filter(c => Number(c.parentId) === Number(selectedParentId.value)).sort((a, b) => String(a.number).localeCompare(String(b.number)))
 )
 
+function createSpecRow() {
+  const seq = form.specList.length + 1
+  return {
+    colorId: 0,
+    colorValue: '',
+    sizeId: 0,
+    sizeValue: '',
+    styleId: 0,
+    styleValue: '',
+    purPrice: null as any,
+    retailPrice: null as any,
+    specNum: form.number ? `${form.number}-${String(seq).padStart(3, '0')}` : '',
+    outerErpSkuId: '',
+    barCode: '',
+    unit: '',
+    quantity: 1,
+    weight1: 0.0,
+    weight2: 0.0,
+    weight3: 0.0
+  }
+}
+
 const form = reactive({
+  id: undefined as any,
+  status: undefined as any,
+  isWeighted: undefined as any,
+  shelfDateType: undefined as any,
   categoryId: undefined as any,
   keywords: [] as string[],
   brandId: undefined as any,
@@ -313,14 +247,11 @@ const form = reactive({
   purPrice: 0.0,
   retailPrice: 0.0,
   period: null as any,
+  expireTime: undefined as any,
   province: undefined as any,
   city: undefined as any,
   town: undefined as any,
-  colorValues: undefined as any,
   colorImages: {} as Record<string, string>,
-  colorNames: {} as Record<string, any>,
-  sizeValues: undefined as any,
-  styleValues: undefined as any,
   specList: [] as any[],
   provinces: [] as any[],
   remark: undefined as any
@@ -328,14 +259,8 @@ const form = reactive({
 
 const supplierList = ref<any[]>([])
 const brandList = ref<any[]>([])
-const unitList = ref<any[]>([])
-const colorList = ref<any[]>([])
-const sizeList = ref<any[]>([])
-const styleList = ref<any[]>([])
-const checkedSShopOrderItem = ref<any[]>([])
 
 const rules = {
-  categoryId: [{ required: true, message: '请选择分类' }],
   priceType: [{ required: true, message: '请选择计价方式' }],
   inventoryMode: [{ required: true, message: '请选择库存模式' }],
   name: [{ required: true, message: '商品名不能为空' }],
@@ -344,9 +269,24 @@ const rules = {
 }
 
 function getCategoryList() {
-  listCategory({}).then((response: any) => {
+  return listCategory({}).then((response: any) => {
     categoryRows.value = response.rows || []
   })
+}
+
+function parseKeywords(raw: any): string[] {
+  if (!raw) return []
+  if (Array.isArray(raw)) return raw.map(String).filter(Boolean)
+  if (typeof raw === 'string') {
+    try {
+      const parsed = JSON.parse(raw)
+      if (Array.isArray(parsed)) return parsed.map(String).filter(Boolean)
+    } catch {
+      // 非 JSON 字符串时按常见分隔符拆分
+    }
+    return raw.split(/[,，;；|]/).map((s: string) => s.trim()).filter(Boolean)
+  }
+  return []
 }
 
 function addKeyword() {
@@ -360,15 +300,23 @@ function removeKeyword(index: number) {
   form.keywords.splice(index, 1)
 }
 
-function onParentCategoryChange() {
-  form.categoryId = undefined
-  colorList.value = []
-  sizeList.value = []
-  styleList.value = []
+function onParentCategoryChange(val: any) {
+  // 二级分类可留空：默认归入所选大类，但不回填到中类下拉框（避免显示裸数字 ID）
+  selectedMidId.value = undefined
+  form.categoryId = val || undefined
+}
+
+function categoryChange(val: any) {
+  selectedMidId.value = val || undefined
+  if (!val) {
+    form.categoryId = selectedParentId.value || undefined
+    return
+  }
+  const node = categoryRows.value.find((item: any) => Number(item.id) === Number(val))
+  if (node) form.categoryId = node.id
 }
 
 function generateGoodsNum() {
-  console.log('========生成商品编码========')
   if (!form.categoryId) {
     ElMessage.error('请选择分类')
     return
@@ -379,276 +327,224 @@ function generateGoodsNum() {
   }
   generateGoodsNumber(form).then((resp: any) => {
     form.number = resp.data
-  })
-}
-
-function categoryChange(val: any) {
-  const node = categoryRows.value.find((item: any) => Number(item.id) === Number(val))
-  if (node) {
-    form.categoryId = node.id
-    const topCategoryId = Number(node.parentId) === 0 ? node.id : node.parentId
-    colorList.value = []
-    sizeList.value = []
-    styleList.value = []
-    listCategoryAttribute({ categoryId: topCategoryId }).then((response: any) => {
-      if (response.rows) {
-        response.rows.forEach((x: any) => {
-          listCategoryAttributeValue({ categoryAttributeId: x.id }).then((resp: any) => {
-            if (x.code === 'color') {
-              colorList.value = resp.rows
-            } else if (x.code === 'size') {
-              sizeList.value = resp.rows
-            } else if (x.code === 'style') {
-              styleList.value = resp.rows
-            }
-          })
-        })
-      }
-    })
-  }
-}
-
-function getRowDate(row: any) {
-}
-
-function handleBeforeUpload(file: File) {
-  let isImg = false
-  if (fileType.length) {
-    let fileExtension = ''
-    if (file.name.lastIndexOf('.') > -1) {
-      fileExtension = file.name.slice(file.name.lastIndexOf('.') + 1)
+    if (form.specList.length > 0 && !form.specList[0].specNum) {
+      form.specList[0].specNum = `${form.number}-001`
     }
-    isImg = fileType.some((type: string) => {
-      if (file.type.indexOf(type) > -1) return true
-      if (fileExtension && fileExtension.indexOf(type) > -1) return true
-      return false
-    })
-  } else {
-    isImg = file.type.indexOf('image') > -1
-  }
-  if (!isImg) {
-    ElMessage.error(`文件格式不正确, 请上传${fileType.join('/')}图片格式文件!`)
-    return false
-  }
-  return true
-}
-
-function handleExceed() {
-  ElMessage.error('上传文件数量不能超过 个!')
-}
-
-function handleUploadSuccess(response: any, file: any, ty: any, color: string) {
-  console.log('====上传成功回调====', color, response.url)
-  nextTick(() => {
-    form.colorImages[color] = response.url
-    console.log('=====上传回调赋值=====', form.colorImages)
   })
 }
 
-function handleDelete(file: any) {
-  const findex = fileList.value.map((f: any) => f.name).indexOf(file.name)
-  if (findex > -1) {
-    fileList.value.splice(findex, 1)
-  }
+function addSpecRow() {
+  form.specList.push(createSpecRow())
 }
 
-function handleUploadError() {
-  ElMessage.error('上传图片失败，请重试')
+function removeSpecRow(index: number) {
+  form.specList.splice(index, 1)
 }
 
-function uploadedSuccessfully() {
-}
+function loadGoods(id: string) {
+  getGoods(id).then((goodsResp: any) => {
+    const g = goodsResp.data || {}
+    return Promise.all([
+      Promise.resolve(g),
+      searchSku({ goodsId: id }),
+      listGoods({ goodsNum: g.goodsNum, pageNum: 1, pageSize: 1 }).catch(() => ({ rows: [] }))
+    ])
+  }).then(([g, skuResp, listResp]: any[]) => {
+    const invMap = new Map<string, number>()
+    const current = (listResp?.rows || []).find((row: any) => String(row.id) === String(g.id))
+    for (const s of current?.skuList || []) {
+      invMap.set(String(s.id), s.inventory?.availableQuantity ?? 0)
+    }
+    Object.assign(form, {
+      id: g.id,
+      status: g.status,
+      isWeighted: g.isWeighted,
+      shelfDateType: g.shelfDateType,
+      name: g.name,
+      number: g.goodsNum,
+      categoryId: g.categoryId,
+      brandId: g.brandId ?? undefined,
+      supplierId: g.supplierId ?? undefined,
+      image: g.image || undefined,
+      priceType: String(g.priceType ?? 0),
+      inventoryMode: String(g.inventoryMode ?? 0),
+      period: g.period ?? null,
+      expireTime: g.shelfDate ? String(g.shelfDate).slice(0, 10) : undefined,
+      remark: g.remark,
+      outerErpGoodsId: g.outerErpGoodsId,
+      unitName: g.unitName,
+      shipType: g.shipType ?? '10',
+      purPrice: g.purPrice,
+      retailPrice: g.retailPrice,
+      keywords: parseKeywords(g.keywords)
+    })
 
-function normalizer(node: any) {
-  return {
-    id: node.id,
-    label: node.value
-  }
-}
-
-function onSpecChange(selected: any) {
-  console.log('=====选择11111了=======', selected, colorList.value)
-  if (selected.length > 0 && !form.number) {
-    ElMessage.error('请填写商品编码')
-    form.colorValues = null
-    form.sizeValues = null
-    form.styleValues = null
-    return
-  }
-  if (!form.colorValues || form.colorValues.length === 0) {
-    form.sizeValues = []
-    form.specList = []
-  }
-  if (!form.sizeValues || form.sizeValues.length === 0) {
-    form.styleValues = []
-  }
-  console.log('=======颜色22：====', form.colorValues)
-  console.log('=======尺码22：====', form.sizeValues)
-  console.log('=======款式22：====', form.styleValues)
-
-  if (form.colorValues && form.colorValues.length > 0) {
-    form.specList = []
-    if (form.sizeValues && form.sizeValues.length > 0 && form.styleValues && form.styleValues.length > 0) {
-      console.log('====颜色、尺码、款式===')
-      form.colorValues.forEach((c: string) => {
-        form.sizeValues.forEach((s: string) => {
-          form.styleValues.forEach((st: string) => {
-            let skuCodeNum = ''
-            if (form.specList.length < 9) {
-              skuCodeNum = '00' + (form.specList.length + 1)
-            } else if (form.specList.length < 99) {
-              skuCodeNum = '0' + (form.specList.length + 1)
-            } else {
-              skuCodeNum = '' + (form.specList.length + 1)
-            }
-            const specNum = form.number + skuCodeNum
-            form.specList.push({
-              colorId: 0,
-              colorValue: c,
-              sizeId: 0,
-              sizeValue: s,
-              styleId: 0,
-              styleValue: st,
-              purPrice: null,
-              retailPrice: null,
-              specNum: specNum,
-              outerErpSkuId: '',
-              barCode: '',
-              unit: '',
-              weight1: 0.0,
-              weight2: 0.0,
-              weight3: 0.0
-            })
-          })
-        })
-      })
-    } else {
-      if (form.sizeValues && form.sizeValues.length > 0) {
-        form.colorValues.forEach((c: string) => {
-          form.sizeValues.forEach((s: string) => {
-            let skuCodeNum = ''
-            if (form.specList.length < 9) {
-              skuCodeNum = '0' + (form.specList.length + 1)
-            } else {
-              skuCodeNum = '' + (form.specList.length + 1)
-            }
-            const specNum = form.number + skuCodeNum
-            form.specList.push({
-              colorId: 0,
-              colorValue: c,
-              sizeId: 0,
-              sizeValue: s,
-              styleId: null,
-              styleValue: '',
-              purPrice: null,
-              retailPrice: null,
-              specNum: specNum,
-              outerErpSkuId: '',
-              barCode: '',
-              unit: '',
-              weight1: 0.0,
-              weight2: 0.0,
-              weight3: 0.0
-            })
-          })
-        })
-      } else if (form.styleValues && form.styleValues.length > 0) {
+    const cat = categoryRows.value.find((item: any) => Number(item.id) === Number(g.categoryId))
+    if (cat) {
+      if (Number(cat.parentId) === 0) {
+        selectedParentId.value = cat.id
+        selectedMidId.value = undefined
       } else {
-        form.colorValues.forEach((x: string) => {
-          const color = colorList.value.find((c: any) => c.value === x)
-          let skuCodeNum = ''
-          if (!color) {
-            if (form.specList.length < 9) {
-              skuCodeNum = '00' + (form.specList.length + 1)
-            } else if (form.specList.length < 99) {
-              skuCodeNum = '0' + (form.specList.length + 1)
-            } else {
-              skuCodeNum = '' + (form.specList.length + 1)
-            }
-          } else {
-            skuCodeNum = color.skuCode
-          }
-          const specNum = form.number + '-' + skuCodeNum
-          form.specList.push({
-            colorId: 0,
-            colorValue: x,
-            sizeId: null,
-            sizeValue: '',
-            styleId: null,
-            styleValue: '',
-            purPrice: null,
-            retailPrice: null,
-            specNum: specNum,
-            outerErpSkuId: '',
-            barCode: '',
-            unit: '',
-            weight1: 0.0,
-            weight2: 0.0,
-            weight3: 0.0
-          })
-        })
+        selectedParentId.value = cat.parentId
+        selectedMidId.value = cat.id
       }
+    } else {
+      selectedParentId.value = undefined
+      selectedMidId.value = undefined
     }
 
-    form.colorNames = {}
-    form.colorValues.forEach((c: string) => {
-      const color = colorList.value.find((x: any) => x.id === c)
-      form.colorNames[c] = color
-    })
-  }
+    const rows: any[] = skuResp.rows || []
+    form.specList = rows.length ? rows.map((s: any) => ({
+      id: s.id,
+      skuName: s.skuName,
+      specNum: s.skuCode,
+      barCode: s.barCode,
+      outerErpSkuId: s.outerErpSkuId,
+      unit: s.unit,
+      quantity: invMap.has(String(s.id)) ? invMap.get(String(s.id)) : 0,
+      purPrice: s.purPrice,
+      retailPrice: s.retailPrice,
+      priceType: s.priceType,
+      inventoryMode: s.inventoryMode,
+      colorId: s.colorId,
+      colorValue: s.colorValue,
+      sizeId: s.sizeId,
+      sizeValue: s.sizeValue,
+      styleId: s.styleId,
+      styleValue: s.styleValue
+    })) : [createSpecRow()]
+  }).catch(() => {
+    ElMessage.error('加载商品信息失败')
+  })
 }
 
-function rowSShopOrderItemIndex({ row, rowIndex }: { row: any; rowIndex: number }) {
-  row.index = rowIndex + 1
+function initPage() {
+  const catReady = getCategoryList()
+  if (isEdit.value) {
+    catReady.then(() => loadGoods(editingId.value))
+  } else {
+    reset()
+  }
 }
 
 function submitForm() {
-  console.log('=====添加商品===', form)
+  if (!selectedParentId.value) {
+    ElMessage.error('请选择商品大类')
+    return
+  }
   formRef.value?.validate((valid: boolean) => {
-    if (valid) {
-      if (!form.specList || form.specList.length === 0) {
-        ElMessage.error('请添加商品规格')
+    if (!valid) return
+    if (!form.specList || form.specList.length === 0) {
+      ElMessage.error('请添加商品规格')
+      return
+    }
+    for (let i = 0; i < form.specList.length; i++) {
+      const sp = form.specList[i]
+      if (!sp.specNum) {
+        ElMessage.error('商品规格编码不能为空')
         return
-      } else {
-        for (let i = 0; i < form.specList.length; i++) {
-          const sp = form.specList[i]
-          if (!sp.specNum) {
-            ElMessage.error('商品规格编码不能为空')
-            return
-          }
-          if (sp.purPrice == null) {
-            ElMessage.error('请填写采购价')
-            return
-          }
-          if (sp.retailPrice == null) {
-            ElMessage.error(form.priceType == '1' ? '请填写零售价(元/kg)' : '请填写零售价')
-            return
-          }
-          sp.purPrice = stringToNumber(sp.purPrice)
-          sp.retailPrice = stringToNumber(sp.retailPrice)
-        }
       }
+      if (sp.purPrice == null) {
+        ElMessage.error('请填写采购价')
+        return
+      }
+      if (sp.retailPrice == null) {
+        ElMessage.error(form.priceType == '1' ? '请填写零售价(元/kg)' : '请填写零售价')
+        return
+      }
+      sp.purPrice = stringToNumber(sp.purPrice)
+      sp.retailPrice = stringToNumber(sp.retailPrice)
+    }
 
-      form.province = form.provinces[0]
-      form.city = form.provinces[1]
-      form.town = form.provinces[2]
+    form.province = form.provinces[0]
+    form.city = form.provinces[1]
+    form.town = form.provinces[2]
 
-      addGoods(form).then((response: any) => {
-        if (response.code === 200) {
-          ElMessage.success('商品添加成功')
-          reset()
+    if (isEdit.value) {
+      const firstSpec = form.specList[0]
+      const payload = {
+        id: form.id,
+        name: form.name,
+        goodsNum: form.number,
+        categoryId: form.categoryId,
+        brandId: form.brandId ?? 0,
+        supplierId: form.supplierId ?? 0,
+        image: form.image || null,
+        priceType: Number(form.priceType),
+        inventoryMode: Number(form.inventoryMode),
+        isWeighted: Number(form.priceType) === 1 ? 1 : 0,
+        period: form.period,
+        shelfDateType: form.expireTime ? 2 : 0,
+        shelfDate: form.expireTime || null,
+        keywords: JSON.stringify(form.keywords),
+        skuList: form.specList.filter((sp: any) => sp.id).map((sp: any) => ({
+          id: sp.id,
+          quantity: Number(sp.quantity ?? 0)
+        })),
+        remark: form.remark,
+        outerErpGoodsId: form.outerErpGoodsId || null,
+        unitName: form.unitName || firstSpec?.unit || null,
+        status: form.status ?? 1,
+        barCode: firstSpec?.barCode || null,
+        purPrice: firstSpec?.purPrice == null ? 0 : stringToNumber(firstSpec.purPrice),
+        retailPrice: firstSpec?.retailPrice == null ? 0 : stringToNumber(firstSpec.retailPrice),
+        shipType: form.shipType == null ? 10 : Number(form.shipType)
+      }
+      updateGoods(payload).then((response: any) => {
+        if (response.code !== 200) {
+          ElMessage.error(response.msg || '修改失败')
+          return
+        }
+        const skuTasks = form.specList.filter((sp: any) => sp.id).map((sp: any) => updateGoodsSku({
+          id: sp.id,
+          goodsId: form.id,
+          goodsName: form.name,
+          goodsNum: form.number,
+          skuCode: sp.specNum,
+          barCode: sp.barCode,
+          unit: sp.unit,
+          outerErpSkuId: sp.outerErpSkuId || null,
+          purPrice: stringToNumber(sp.purPrice),
+          retailPrice: stringToNumber(sp.retailPrice),
+          priceType: Number(form.priceType),
+          inventoryMode: Number(form.inventoryMode),
+          colorId: sp.colorId ?? 0,
+          colorValue: sp.colorValue || '',
+          sizeId: sp.sizeId ?? 0,
+          sizeValue: sp.sizeValue || '',
+          styleId: sp.styleId ?? 0,
+          styleValue: sp.styleValue || ''
+        }))
+        return Promise.all(skuTasks).then(() => {
+          ElMessage.success('商品修改成功')
           tagsViewStore.delView(route)
           router.push('/goods/goods_list')
-        } else {
-          ElMessage.error(response.msg)
-        }
+        })
+      }).catch(() => {
+        ElMessage.error('修改失败')
       })
+      return
     }
+
+    addGoods(form).then((response: any) => {
+      if (response.code === 200) {
+        ElMessage.success('商品添加成功')
+        reset()
+        tagsViewStore.delView(route)
+        router.push('/goods/goods_list')
+      } else {
+        ElMessage.error(response.msg)
+      }
+    })
   })
 }
 
 function reset() {
   Object.assign(form, {
+    id: undefined,
+    status: undefined,
+    isWeighted: undefined,
+    shelfDateType: undefined,
     categoryId: undefined,
     keywords: [],
     brandId: undefined,
@@ -659,20 +555,23 @@ function reset() {
     number: '',
     outerErpGoodsId: '',
     unitName: '',
+    priceType: '0',
+    inventoryMode: '0',
     purPrice: 0.0,
     retailPrice: 0.0,
+    period: null,
+    expireTime: undefined,
     province: undefined,
     city: undefined,
     town: undefined,
-    colorValues: undefined,
     colorImages: {},
-    colorNames: {},
-    sizeValues: undefined,
-    styleValues: undefined,
     specList: [],
-    provinces: []
+    provinces: [],
+    remark: undefined
   })
+  form.specList.push(createSpecRow())
   selectedParentId.value = undefined
+  selectedMidId.value = undefined
   keywordInput.value = ''
   formRef.value?.resetFields()
 }
@@ -686,43 +585,21 @@ function handleRetailPriceInput(row: any) {
 }
 
 onMounted(() => {
-  getCategoryList()
+  initPage()
   listSupplier({ pageNum: 1, pageSize: 100 }).then((resp: any) => {
     supplierList.value = resp.rows
   })
   listBrand({ pageNum: 1, pageSize: 100 }).then((resp: any) => {
     brandList.value = resp.rows
   })
-  getDicts('goodsUnit').then((resp: any) => {
-    unitList.value = resp.data
-  })
+})
+
+watch(() => route.query.id, () => {
+  initPage()
 })
 </script>
 
 <style>
-.avatar-uploader .el-upload {
-  border: 1px dashed #d9d9d9;
-  border-radius: 6px;
-  cursor: pointer;
-  position: relative;
-  overflow: hidden;
-}
-.avatar-uploader .el-upload:hover {
-  border-color: #409EFF;
-}
-.avatar-uploader-icon {
-  font-size: 28px;
-  color: #8c939d;
-  width: 78px;
-  height: 78px;
-  line-height: 78px;
-  text-align: center;
-}
-.avatar {
-  width: 78px;
-  height: 78px;
-  display: block;
-}
 .category-cascade {
   display: flex;
   gap: 8px;
@@ -750,5 +627,52 @@ onMounted(() => {
     box-shadow: none;
     padding: 0;
   }
+}
+.spec-section {
+  margin-left: 108px;
+  margin-right: 24px;
+  width: 900px;
+  max-width: calc(100% - 132px);
+  margin-bottom: 16px;
+  overflow-x: auto;
+}
+.spec-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.spec-section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
+}
+.spec-table {
+  width: 100%;
+  min-width: 900px;
+  border: 1px solid #ebeef5;
+  border-radius: 6px;
+  :deep(.el-table__inner-wrapper::before) {
+    display: none;
+  }
+}
+.dialog-footer {
+  margin: 100px 0 48px 400px;
+  display: flex;
+  justify-content: flex-start;
+}
+.submit-btn {
+  min-width: 240px;
+  height: 48px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  border-radius: 8px;
+  background-color: #B4471D;
+  border-color: #B4471D;
+}
+.submit-btn:hover, .submit-btn:focus {
+  background-color: #C55A2A;
+  border-color: #C55A2A;
 }
 </style>

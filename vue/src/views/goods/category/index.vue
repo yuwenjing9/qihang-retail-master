@@ -26,7 +26,7 @@
       <el-table-column label="分类编码" align="center" prop="number" />
       <el-table-column label="备注" align="center" prop="remark" />
       <el-table-column label="排序值" align="center" prop="sort" />
-      <el-table-column label="操作" align="center" class-name="small-padding fixed-width">
+      <el-table-column label="操作" align="center" class-name="small-padding fixed-width" width="400">
         <template #default="scope">
           <el-button type="text" size="small" v-if="scope.row.parentId === 0" @click="handleCategory(scope.row)">
             规格属性

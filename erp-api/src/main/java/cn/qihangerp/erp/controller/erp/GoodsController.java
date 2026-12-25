@@ -87,6 +87,13 @@ public class GoodsController extends BaseController
      * 新增商品管理
      */
     @PreAuthorize("@ss.hasPermi('goods:goods:add')")
+    @PostMapping("/generateGoodsNumber")
+    public AjaxResult generateGoodsNumber(@RequestBody GoodsAddBo goods) {
+        if (goods == null) goods = new GoodsAddBo();
+        return AjaxResult.success("操作成功", goodsService.generateGoodsNumber(goods.getCategoryId(), goods.getName()));
+    }
+
+    @PreAuthorize("@ss.hasPermi('goods:goods:add')")
     @PostMapping("/add")
     public AjaxResult add(@RequestBody GoodsAddBo goods)
     {
